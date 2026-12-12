@@ -1,0 +1,27 @@
+{
+ "name": "يلا نذاكر — Go to Learn",
+ "short_name": "يلا نذاكر",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0F2A4F",
+ "theme_color": "#0F2A4F",
+ "description": "منصة مذاكرة: شرح، كويزات، امتحانات، فيديوهات ومتابعة تقدم",
+ "icons": [
+  {
+   "src": "assets/i1ebc383d424a.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/i0d981b18c808.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
