@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yalla Nezaker – Go to Learn</title><link rel="icon" type="image/png" href="assets/i65c8923e2f3b.png">
 <meta name="theme-color" content="#08203A">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="يلا نذاكر">
 <link rel="apple-touch-icon" href="assets/i1ebc383d424a.png">
@@ -1083,6 +1084,14 @@ html[dir="rtl"] .yn-dash>*{direction:rtl}
  .v-nav a span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
+<style>
+/* ---------- غرفة المذاكرة: اختيار أكتر من مادة ---------- */
+.v-roomsub.on{background:#F4C95D;border-color:#F4C95D;color:#08203A}
+.v-roomsub.on small{color:#0B2A4A;opacity:.75}
+.v-roompickbar{margin-top:12px}
+.v-roomjoin[disabled]{opacity:.55;cursor:default}
+.v-roomfor{font-size:11.5px;font-weight:400;color:#F4C95D;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
 </head><body><div id="splash" aria-hidden="true"><div class="logo"></div><div class="dots"><i></i><i></i><i></i></div></div><div class="shell"><main class="main"><div class="vw"><div class="brand" role="img" aria-label="مدرسة أونسي ساويرس"></div><div class="w" id="app"></div></div></main></div><nav class="v-nav"><a onclick="home()" class="on"><i>🏠</i>الرئيسية</a><a onclick="goSubjects()"><i>📚</i>المواد</a><a onclick="progressPage()"><i>📊</i>التقدم</a><a onclick="achievements()"><i>🏆</i>إنجازات</a><a onclick="settings()"><i>⚙️</i>إعدادات</a><a onclick="helpPage()"><i>❓</i>مساعدة</a></nav>
 <script>
 // [سؤال, الإجابة الصحيحة, خطأ1, خطأ2]
@@ -1726,6 +1735,13 @@ function roomURL(room,name){
 function roomLabel(room){
   var m=/^ynz-s(\d+)$/.exec(room);
   if(m){ var i=+m[1]; return S[i]?subTitle(S[i]):room; }
+  m=/^ynz-m-([0-9]+(?:-[0-9]+)*)$/.exec(room);
+  if(m){
+    var parts=m[1].split("-"), out=[];
+    for(var p=0;p<parts.length;p++){ var si=+parts[p]; if(S[si]) out.push(subTitle(S[si])); }
+    if(out.length) return out.join(" + ");
+    return room;
+  }
   m=/^ynz-(\d+)-(\d+)-(\d+)$/.exec(room);
   if(m){ var a=+m[1],b=+m[2],c=+m[3];
     if(S[a]&&S[a].u[b]&&S[a].u[b].l[c]) return S[a].u[b].l[c][0]; }
@@ -1745,10 +1761,11 @@ function lesRoom(i,j,k){
     '<small>'+T("ذاكر الدرس ده مع زمايلك كول","Study this lesson with classmates on a call")+'</small></div>'+
     '<span class="lch">'+CHEV()+'</span></div>';
 }
-function roomShell(inner){
+function roomShell(inner,forLabel){
   var o=document.createElement("div"); o.id="v-roomov"; o.className="v-roomov";
   o.innerHTML='<div class="v-roombox">'+
     '<div class="v-roomhead"><b>'+T("غرفة المذاكرة","Study room")+'</b>'+
+    (forLabel?'<span class="v-roomfor" id="v-roomfor" dir="auto">'+esc(forLabel)+'</span>':'')+
     '<button type="button" class="v-roomx" onclick="closeRoom()" aria-label="'+esc(T("إغلاق","Close"))+'">✕</button></div>'+
     inner+'</div>';
   document.body.appendChild(o); document.body.style.overflow="hidden";
@@ -1756,19 +1773,50 @@ function roomShell(inner){
   window.addEventListener("keydown",roomEsc);
   return o;
 }
+var roomPickSel=[];
 function roomPicker(){
   closeRoom();
+  roomPickSel=[];
   at("room",[]); vnav(11);
   var g='';
   for(var i=0;i<S.length;i++){
-    g+='<button type="button" class="v-roomsub" onclick="openRoom(\'ynz-s'+i+'\')"><b>'+esc(subTitle(S[i]))+'</b><small dir="ltr">ynz-s'+i+'</small></button>';
+    g+='<button type="button" class="v-roomsub" data-i="'+i+'" aria-pressed="false" onclick="roomToggle(this)"><b>'+esc(subTitle(S[i]))+'</b><small>'+esc(T("اضغط للاختيار","Tap to pick"))+'</small></button>';
   }
   A.innerHTML='<div class="v-back" onclick="home()">← '+T("الرئيسية","Home")+'</div>'+
     '<h1 class="v-h1">'+T("ذاكر مع الآخرين","Study with others")+'</h1>'+
-    '<div class="v-crumb"><span>'+T("غرفة مذاكرة بالصوت والصورة جوّه البرنامج","A study room with audio and video, inside the app")+'</span></div>'+
-    '<div class="v-roompage"><p class="v-roomnote">'+T("كل مادة لها غرفة واحدة ثابتة، فأي طالب في نفس المادة هيلاقي زمايله جوه نفس الغرفة.","Each subject has one fixed room, so any student in the same subject lands in the same room.")+'</p>'+
-    '<div class="v-roomgrid">'+g+'</div></div>';
+    '<div class="v-crumb"><span>'+T("اختار مادة أو أكتر، وهتفتح غرفة واحدة ليهم","Pick one subject or more and one room opens for them")+'</span></div>'+
+    '<div class="v-roompage"><p class="v-roomnote">'+T("كل اختيار له غرفة ثابتة، فاللي يختاروا نفس المواد هيلاقوا بعض في نفس الغرفة.","Each choice has a fixed room, so students who pick the same subjects land in the same room.")+'</p>'+
+    '<div class="v-roomgrid" id="v-roomsubs">'+g+'</div>'+
+    '<div class="v-roompickbar"><button type="button" id="v-roomgo" class="v-roomjoin" onclick="roomGo()" disabled>'+esc(T("اختار مادة الأول","Pick a subject first"))+'</button></div>'+
+    '</div>';
   window.scrollTo(0,0);
+}
+function roomToggle(el){
+  var i=parseInt(el.getAttribute("data-i"),10);
+  var k=roomPickSel.indexOf(i), on=k<0;
+  if(on){ roomPickSel.push(i); } else { roomPickSel.splice(k,1); }
+  el.className="v-roomsub"+(on?" on":"");
+  el.setAttribute("aria-pressed",on?"true":"false");
+  roomPickUpdate();
+}
+function roomPickUpdate(){
+  var b=document.getElementById("v-roomgo"); if(!b) return;
+  var c=roomPickSel.length;
+  b.disabled=(c===0);
+  var cnt = c===1 ? T("مادة واحدة","1 subject")
+          : c===2 ? T("مادتين","2 subjects")
+          : c<=10 ? c+" "+T("مواد","subjects")
+          : c+" "+T("مادة","subjects");
+  b.textContent = c===0 ? T("اختار مادة الأول","Pick a subject first") : T("ادخل الغرفة","Join the room")+" ("+cnt+")";
+}
+function roomCodeFrom(sel){
+  var a=sel.slice(0).sort(function(x,y){ return x-y; });
+  if(a.length===1) return "ynz-s"+a[0];
+  return "ynz-m-"+a.join("-");
+}
+function roomGo(){
+  if(!roomPickSel.length) return;
+  openRoom(roomCodeFrom(roomPickSel));
 }
 function openRoom(room){
   closeRoom();
@@ -1787,7 +1835,7 @@ function openRoom(room){
     '<div class="v-roomfoot">'+
       '<a class="v-roomalt" id="v-roomtab" href="'+roomURL(room,nm)+'" target="_blank" rel="noopener">'+T("افتح في تاب جديد","Open in a new tab")+'</a>'+
       '<button type="button" class="v-roomalt" onclick="roomCopy()">'+T("انسخ لينك الغرفة","Copy room link")+'</button>'+
-    '</div>');
+    '</div>',label);
   var inp=document.getElementById("v-roomname");
   if(inp){ try{ inp.focus(); }catch(e){} }
 }
@@ -1831,7 +1879,7 @@ function closeRoom(){
 function roomFromURL(){
   try{
     var q=new URLSearchParams(location.search), r=q.get("room");
-    if(r&&/^ynz-[0-9s-]+$/.test(r)) setTimeout(function(){ openRoom(r); },250);
+    if(r&&/^ynz-[0-9sm-]+$/.test(r)) setTimeout(function(){ openRoom(r); },250);
   }catch(e){}
 }
 
@@ -2025,6 +2073,7 @@ function playLesson(key){ var v=LV[key]; if(!v)return; closeVid();
   var fail=function(){ if(bad)return; bad=true; o.className="v-vidov err"; try{ vd.pause(); }catch(e){} };
   vd.addEventListener("error",fail);
   setTimeout(function(){ try{ if(navigator.onLine===false && vd.readyState<2) fail(); }catch(e){} },1500);
+  setTimeout(function(){ try{ if(vd.readyState<2 && !(vd.duration>0)) fail(); }catch(e){} },7000);
   try{ var pr=vd.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
   window.addEventListener("keydown",vidEsc);
 }
@@ -3171,4 +3220,21 @@ var mq=window.matchMedia('(max-width:899px)');
 function sync(){try{B.style.display=(mq.matches&&A.querySelector('.yn-head'))?'none':'';}catch(e){}}
 new MutationObserver(sync).observe(A,{childList:true,subtree:true});
 try{mq.addEventListener('change',sync);}catch(e){mq.addListener(sync);}
-sync();})();</script></body></html>
+sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أوفلاين */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).then(function(reg){
+      try{ reg.update(); }catch(e){}
+      reg.addEventListener('updatefound', function(){
+        var nw=reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', function(){
+          if(nw.state==='installed' && navigator.serviceWorker.controller){
+            try{ nw.postMessage('skip-waiting'); }catch(e){}
+          }
+        });
+      });
+    }).catch(function(){});
+  });
+})();</script></body></html>
