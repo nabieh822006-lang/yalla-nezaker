@@ -1092,6 +1092,12 @@ html[dir="rtl"] .yn-dash>*{direction:rtl}
 .v-roomjoin[disabled]{opacity:.55;cursor:default}
 .v-roomfor{font-size:11.5px;font-weight:400;color:#F4C95D;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>
+/* ---------- لينك تنزيل التطبيق ---------- */
+.dlapp{margin:14px 0 4px;text-align:center;font-size:13px;line-height:1.8}
+.dlapp a{color:var(--pr);text-decoration:none;border-bottom:1px dashed currentColor;padding-bottom:1px}
+.dlapp span{display:block;color:var(--mu);font-size:11.5px;margin-top:2px}
+</style>
 </head><body><div id="splash" aria-hidden="true"><div class="logo"></div><div class="dots"><i></i><i></i><i></i></div></div><div class="shell"><main class="main"><div class="vw"><div class="brand" role="img" aria-label="مدرسة أونسي ساويرس"></div><div class="w" id="app"></div></div></main></div><nav class="v-nav"><a onclick="home()" class="on"><i>🏠</i>الرئيسية</a><a onclick="goSubjects()"><i>📚</i>المواد</a><a onclick="progressPage()"><i>📊</i>التقدم</a><a onclick="achievements()"><i>🏆</i>إنجازات</a><a onclick="settings()"><i>⚙️</i>إعدادات</a><a onclick="helpPage()"><i>❓</i>مساعدة</a></nav>
 <script>
 // [سؤال, الإجابة الصحيحة, خطأ1, خطأ2]
@@ -2354,7 +2360,9 @@ function authPage(mode){ mode=mode||"login"; at("auth",[mode]); var signup=(mode
    '<button class="b wide" onclick="authSubmit(\''+(signup?"signup":"login")+'\')">'+
    (signup?T("إنشاء الحساب","Create account"):T("دخول","Sign in"))+'</button>'+
    '<div id="amsg" class="amsg"></div>'+
-   '<button class="link" onclick="enterGuest()">'+T("الدخول كضيف (التقدم لا يُحفظ)","Continue as guest (progress is not saved)")+'</button></div>';
+   '<button class="link" onclick="enterGuest()">'+T("الدخول كضيف (التقدم لا يُحفظ)","Continue as guest (progress is not saved)")+'</button>'+
+   '<div class="dlapp"><a href="yalla-nezaker.apk" download>⬇ '+T("نزّل تطبيق الأندرويد (APK)","Get the Android app (APK)")+'</a>'+
+   '<span>'+T("يفتح البرنامج من غير متصفح ومن غير شريط عنوان","Opens without a browser and without an address bar")+'</span></div></div>';
   window.scrollTo(0,0);
 }
 function togglePass(){ var i=document.getElementById("apass"); if(!i)return;
@@ -2428,6 +2436,10 @@ function settings(){ if(!SESSION){ authPage("login"); return; } at("settings",[]
    '<button class="v-btn gh" onclick="statsPage()">📊 '+T("الإحصائيات","Statistics")+'</button>'+
    '<button class="v-btn gh" onclick="focusPage()">⏱ '+T("مؤقت التركيز","Focus timer")+'</button></div>'+
    '<button class="b" onclick="resetProg()">🗑 '+T("مسح تقدمي","Clear my progress")+'</button></div>'+
+   '<div class="setbox"><h3>📱 '+T("تطبيق الأندرويد","Android app")+'</h3>'+
+   '<p class="n">'+T("نزّل البرنامج على الموبايل أو التابلت مرة واحدة، وبعدها يفتح من غير متصفح ويشتغل من غير نت.",
+                     "Install the app on the phone or tablet once; after that it opens without a browser and works offline.")+'</p>'+
+   '<a class="b" href="yalla-nezaker.apk" download style="display:inline-block;text-decoration:none">⬇ '+T("نزّل التطبيق (APK)","Download the app (APK)")+'</a></div>'+
    '<div class="setbox"><button class="b" onclick="signOut()">🚪 '+T("تسجيل الخروج","Sign out")+'</button></div>';
   var box=document.getElementById("rembox");
   var save=function(){ var t=(document.getElementById("remt").value||"18:00");

@@ -79,6 +79,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
+    /* صفحة التطبيق بس هي اللي بتتاخد من الكاش؛ أي ملف تاني (زي الـ APK)
+       بيروح للشبكة على طول */
+    if (!/\/$|\/index\.html$/.test(url.pathname)) return;
     event.respondWith(navigationResponse(req));
     return;
   }
@@ -95,7 +98,10 @@ async function navigationResponse(req) {
   try {
     const res = await withTimeout(fetch(req), NAV_TIMEOUT_MS);
     if (res && res.ok) {
-      cache.put(new Request('./index.html'), res.clone()).catch(() => {});
+      const ct = res.headers.get('content-type') || '';
+      if (ct.indexOf('text/html') === 0) {
+        cache.put(new Request('./index.html'), res.clone()).catch(() => {});
+      }
       return res;
     }
     throw new Error('bad status ' + (res && res.status));
