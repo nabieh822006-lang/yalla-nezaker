@@ -2337,8 +2337,6 @@ var FAQ=[
 function helpPage(){ at("help",[]); vnav(5); var h="";
   for(var i=0;i<FAQ.length;i++){ h+='<details><summary>'+T(FAQ[i].q,FAQ[i].qe)+'</summary><p>'+T(FAQ[i].a,FAQ[i].ae)+'</p></details>'; }
   A.innerHTML='<h1 class="v-h1">❓ '+T("مساعدة","Help")+'</h1>'+
-   '<div class="setbox yn-savebox"><h3>'+T("البرنامج بيحفظ بياناتك إزاي؟","How the app saves your data")+'</h3>'+saveRows(true)+
-   '<div class="v-btns"><button class="v-btn gh" onclick="backupPage()"><span class="bico">'+saveIco(2)+'</span>'+T("افتح النسخة الاحتياطية","Open backup & restore")+'</button></div></div>'+
    '<div class="v-help">'+h+'</div>';
   window.scrollTo(0,0);
 }
@@ -2778,7 +2776,6 @@ function backupPage(){ if(!SESSION){ authPage("login"); return; } at("backup",[]
    '<div><span>'+T("آخر استرجاع","Last restore")+'</span><b>'+(info.imp?fmtDate(info.imp):"—")+'</b></div></div>'+
    '<div class="v-health">'+segs+'</div>'+
    '<p class="v-note">'+T(h.ar2,h.en2)+'</p></div>'+
-   '<div class="setbox yn-savebox"><h3>'+T("بياناتك بتتحفظ فين؟","Where your data lives")+'</h3>'+saveRows(false)+'</div>'+
    '<div class="setbox"><h3>'+T("صدّر أو ارجّع","Export or restore")+'</h3>'+
    '<p class="n">'+T("الملف فيه تقدمك كله: الدروس، الدرجات، الخطة، التذكير، وجلسات التركيز. صغير ومفيش فيه صور.",
      "The file holds all your progress: lessons, scores, plan, reminder and focus sessions. It is small and has no images.")+'</p>'+
