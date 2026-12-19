@@ -77,6 +77,15 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
       <div class="stat"><b id="nToday">0</b><small>دخلوا النهاردة</small></div>
       <div class="stat"><b id="nBanned">0</b><small>محظورين</small></div>
     </div>
+    <div class="card" id="supCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:17px">المشرفين (مدرسين)</h3>
+      <p class="msg" style="text-align:start;padding:0 0 8px">المشرف يشوف الطلبة وتقدمهم بس، ومش قادر يعدّل أي حاجة.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input type="email" id="supEmail" placeholder="إيميل المشرف (جوجل)" dir="ltr" style="flex:1;min-width:220px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px">
+        <button class="btn" onclick="addSupervisor()">إضافة مشرف</button>
+      </div>
+      <div id="supList" class="msg">—</div>
+    </div>
     <div class="card">
       <input type="search" id="q" placeholder="دوّر بالاسم…" oninput="render()">
       <div id="list" class="msg">بيحمّل…</div>
@@ -97,7 +106,7 @@ var FBCFG = {
   messagingSenderId: "649053921597",
   appId: "1:649053921597:web:df5810c8f3fc1252f5e554"
 };
-var auth, db, rows = [], users = null;
+var auth, db, rows = [], users = null, ROLE = null;
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function toMs(v){
@@ -138,12 +147,22 @@ function boot(){
     if(!u){ gate.style.display = ""; panel.style.display = "none"; document.getElementById("out").style.display = "none"; document.getElementById("who").textContent = "—"; return; }
     document.getElementById("who").textContent = "بيتحقق من الصلاحية…";
     /* الصلاحية بتتأكد من السيرفر: الطالب مش قادر يقرأ المستند ده، فبيرجع permission-denied */
+    var email = u.email || "";
     db.collection("config").doc("admin").get().then(function(snap){
-      if(!snap.exists) throw new Error("not-admin");
-      document.getElementById("who").textContent = u.email || "";
+      if(snap.exists) return "admin";
+      return db.collection("supervisors").doc(email).get().then(function(s2){
+        return s2.exists ? "supervisor" : null;
+      }).catch(function(){ return null; });
+    }).then(function(r){
+      if(!r) throw new Error("no-role");
+      ROLE = r;
+      document.getElementById("who").textContent = email + " · " + (r === "admin" ? "مسؤول" : "مشرف");
       gate.style.display = "none";
       panel.style.display = "";
       document.getElementById("out").style.display = "";
+      var sup = document.getElementById("supCard");
+      if(sup) sup.style.display = (r === "admin") ? "" : "none";
+      if(r === "admin") loadSupervisors();
       load();
     }).catch(function(){
       gate.style.display = "";
@@ -200,15 +219,46 @@ function render(){
         (r.badge && window.YNB ? ' ' + YNB.el(r.badge, 16) : '') + (r.vip ? ' ' + vipBadge(r.vip) : '') + '</b>' +
         '<small>سجل: ' + fmt(r.created) + ' · آخر ظهور: ' + fmt(r.lastSeen) + ' · دروس: ' + r.done + '</small></div>' +
       '<span class="pill ' + (r.banned ? 'ban' : (isOnline(r.lastSeen) ? 'on' : '')) + '">' + (r.banned ? 'محظور' : (isOnline(r.lastSeen) ? 'متصل' : 'مش متصل')) + '</span>' +
-      '<div class="acts">' +
+      (ROLE === "admin" ? '<div class="acts">' +
         '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
         '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : 'gold') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
-      '</div>' +
+      '</div>' : '<span class="pill">للقراءة فقط</span>') +
     '</div>';
   }).join("");
+}
+
+function loadSupervisors(){
+  var box = document.getElementById("supList");
+  if(!box) return;
+  db.collection("supervisors").get().then(function(snap){
+    var list = [];
+    snap.forEach(function(d){ list.push(d.id); });
+    if(!list.length){ box.className = "msg"; box.textContent = "لسه مفيش مشرفين."; return; }
+    box.className = "";
+    box.innerHTML = list.map(function(em){
+      return '<div class="row"><div class="who"><b dir="ltr">' + esc(em) + '</b></div>' +
+        '<div class="acts"><button class="btn no" onclick="removeSupervisor(\'' + esc(em) + '\')">شيل</button></div></div>';
+    }).join("");
+  }).catch(function(e){
+    box.innerHTML = '<span class="err">مش قادر أقرأ المشرفين: ' + esc(e && e.code || e) + '</span>';
+  });
+}
+function addSupervisor(){
+  var el = document.getElementById("supEmail");
+  var em = (el.value || "").trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ alert("اكتب إيميل صحيح."); return; }
+  db.collection("supervisors").doc(em).set({ addedAt: Date.now(), role: "supervisor", addedBy: (auth.currentUser && auth.currentUser.email) || "" })
+    .then(function(){ el.value = ""; loadSupervisors(); })
+    .catch(function(e){ alert("مش قادر أضيف المشرف: " + (e && e.code || e)); });
+}
+function removeSupervisor(em){
+  if(!confirm("تشيل صلاحية المشرف من " + em + "؟")) return;
+  db.collection("supervisors").doc(em).delete().then(loadSupervisors).catch(function(e){
+    alert("مش قادر أشيل المشرف: " + (e && e.code || e));
+  });
 }
 
 function badgeOptions(cur){
