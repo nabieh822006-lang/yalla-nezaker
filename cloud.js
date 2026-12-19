@@ -537,7 +537,7 @@
     try{
       var box = document.getElementById("app");
       if(!box || onSettingsPage(box)) return;
-      ["yncloud","ynbadge","ynsub","yncontact"].forEach(function(id){
+      ["yncloud","ynbadge","yncontact"].forEach(function(id){
         var el = document.getElementById(id);
         if(el && el.parentNode) el.parentNode.removeChild(el);
       });
@@ -545,128 +545,7 @@
   }
 
 
-  /* ---------- اشتراك VIP الأسود ---------- */
-  var SUB_PRICE = 50;                 /* جنيه — المدة لسه بتتحدد من جو */
-  var SUB_NUDGE_DAYS = 7;
-  var SUB_WA = "201065072820";
-
-  function subStatusText(){
-    var lvl = vipRankOf();
-    if(lvl >= 3) return T("VIP أسود ✓","VIP Black ✓");
-    if(lvl === 2) return T("VIP ماسي","VIP Diamond");
-    if(lvl === 1) return T("VIP ذهبي","VIP Gold");
-    return T("بدون اشتراك","No subscription");
-  }
-  function subWaLink(){
-    var rec = myRec();
-    var nm = rec.name || gName || "";
-    var em = rec.email || gEmail || "";
-    var msg = T("عايز أشترك في VIP الأسود بـ" + SUB_PRICE + " جنيه.",
-                "I want the VIP Black subscription (" + SUB_PRICE + " EGP).");
-    msg += "\n" + T("الاسم: ","Name: ") + nm;
-    if(em) msg += "\n" + T("الإيميل: ","Email: ") + em;
-    msg += "\n" + T("(من برنامج يلا نذاكر)","(from the Yalla Nezaker app)");
-    return "https://wa.me/" + SUB_WA + "?text=" + encodeURIComponent(msg);
-  }
-  function subCard(){
-    if(!SESSION || SESSION === "guest") return "";
-    var lvl = vipRankOf();
-    /* أي نوع VIP (ذهبي/ماسي/أسود) مش بيشوف كارت الاشتراك خالص */
-    if(lvl >= 1) return "";
-    var isBlack = false;
-    var html = '<div class="setbox" id="ynsub"><h3>⭐ ' + T("الاشتراك","Subscription") + '</h3>' +
-      '<p class="n">' + T("حالتك دلوقتي: ","Your status: ") + '<b>' + subStatusText() + '</b></p>';
-    if(isBlack){
-      html += '<p class="n">' + T("اشتراك VIP الأسود مفعّل على حسابك — كل شارات VIP مفتوحة لك، وشارة VIP أسود جنب اسمك.","VIP Black is active on your account: all VIP badges are unlocked and the black VIP badge sits next to your name.") + '</p>';
-    } else {
-      html += '<p class="n">' + T("اشتراك VIP أسود — " + SUB_PRICE + " جنيه مرة واحدة، على طول. بيفتح لك شارات VIP كلها وشارة VIP أسود جنب اسمك.",
-                                 "VIP Black — " + SUB_PRICE + " EGP once, for good. It unlocks every VIP badge and puts the black VIP badge next to your name.") + '</p>' +
-        '<p class="n">' + T("الدفع والتفعيل عن طريق واتساب: تبعتلنا رسالة، وبعد ما الدفع يتم بنفعّل الاشتراك من لوحة الإدارة.",
-                            "Payment and activation happen over WhatsApp: send us a message and, once payment is done, the subscription is activated from the admin panel.") + '</p>' +
-        '<div class="v-btns" style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<a class="v-btn gh" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" target="_blank" rel="noopener" href="' + subWaLink() + '">' +
-        T("اشترك على واتساب","Subscribe on WhatsApp") + '</a>' +
-        '<button type="button" class="v-btn gh" onclick="YNCloud.subShow()">' + T("اعرض التفاصيل","Show details") + '</button></div>';
-    }
-    return html + '</div>';
-  }
-  var SUB_NUMBER = "01065072820";
-  function subPayHTML(){
-    return '<div class="ynsubov" id="ynsubpay">' +
-      '<div class="ynsubbox" role="dialog" aria-modal="true" aria-label="' + esc(T("الدفع","Payment")) + '">' +
-      '<div class="ynsubtop"><span class="ynsubstar">💳</span><b>' + T("الدفع","Payment") + '</b>' +
-      '<button type="button" class="ynsubx" onclick="YNCloud.subClosePay()" aria-label="' + esc(T("إغلاق","Close")) + '">✕</button></div>' +
-      '<p class="ynsubt">' + T("حوّل " + SUB_PRICE + " جنيه على الرقم ده (إنستا باي)، وبعدها ابعت صورة إثبات الدفع على واتساب عشان نفعّل الاشتراك.",
-                               "Send " + SUB_PRICE + " EGP to this number (InstaPay), then send the payment proof on WhatsApp so we can activate it.") + '</p>' +
-      '<div class="ynsubpayrow"><span class="ynsubpaylbl">' + T("إنستا باي","InstaPay") + '</span>' +
-      '<input class="ynsubpaynum" id="ynsubnum" dir="ltr" readonly value="' + SUB_NUMBER + '" onclick="this.select()">' +
-      '<button type="button" class="ynsubcopy" onclick="YNCloud.subCopyNum()">' + T("انسخ","Copy") + '</button></div>' +
-      '<div class="ynsubamount">' + SUB_PRICE + ' <small>' + T("جنيه","EGP") + '</small></div>' +
-      '<a class="ynsubgo" target="_blank" rel="noopener" href="' + subWaLink() + '">' + T("بعت الإثبات على واتساب","Send the proof on WhatsApp") + '</a>' +
-      '<button type="button" class="ynsublater" onclick="YNCloud.subClosePay()">' + T("رجوع","Back") + '</button>' +
-      '</div></div>';
-  }
-  function subModalHTML(){
-    return '<div class="ynsubov" id="ynsubov">' +
-      '<div class="ynsubbox" role="dialog" aria-modal="true" aria-label="' + esc(T("اشتراك VIP الأسود","VIP Black subscription")) + '">' +
-      '<div class="ynsubtop"><span class="ynsubstar">⭐</span><b>' + T("VIP أسود","VIP Black") + '</b>' +
-      '<button type="button" class="ynsubx" onclick="YNCloud.subLater()" aria-label="' + esc(T("إغلاق","Close")) + '">✕</button></div>' +
-      '<div class="ynsubprice">' + SUB_PRICE + ' <small>' + T("جنيه مرة واحدة","EGP once") + '</small></div>' +
-      '<p class="ynsubt">' + T("اشتراك VIP الأسود بيفتح لك كل شارات VIP، وشارة VIP أسود جنب اسمك في البرنامج.",
-                               "VIP Black unlocks every VIP badge and puts the black VIP badge next to your name.") + '</p>' +
-      '<p class="ynsubn">' + T("الدفع والتفعيل عن طريق واتساب. ابعتلنا رسالة وبعد ما الدفع يتم بنفعّل الاشتراك من لوحة الإدارة.",
-                               "Payment and activation happen over WhatsApp. Send us a message and, once payment is done, we activate it from the admin panel.") + '</p>' +
-      '<button type="button" class="ynsubgo" style="border:0;cursor:pointer" onclick="YNCloud.subPay()">' + T("اشترك","Subscribe") + '</button>' +
-      '<button type="button" class="ynsublater" onclick="YNCloud.subLater()">' + T("مش عايز","No thanks") + '</button>' +
-      '</div></div>';
-  }
-  function subShow(){
-    try{
-      if(document.getElementById("ynsubov")) return;
-      document.body.insertAdjacentHTML("beforeend", subModalHTML());
-    }catch(e){}
-  }
-  function subPay(){
-    try{
-      var m = document.getElementById("ynsubov");
-      if(m && m.parentNode) m.parentNode.removeChild(m);
-      if(!document.getElementById("ynsubpay")) document.body.insertAdjacentHTML("beforeend", subPayHTML());
-    }catch(e){}
-  }
-  function subClosePay(){
-    try{ var p = document.getElementById("ynsubpay"); if(p && p.parentNode) p.parentNode.removeChild(p); }catch(e){}
-  }
-  function subCopyNum(){
-    var inp = document.getElementById("ynsubnum");
-    var done = function(){ try{ if(inp){ inp.select(); } }catch(e){} };
-    try{
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(SUB_NUMBER).then(done, done); return;
-      }
-    }catch(e){}
-    done();
-  }
-  function subLater(){
-    try{
-      var el = document.getElementById("ynsubov");
-      if(el && el.parentNode) el.parentNode.removeChild(el);
-      LS.set("yn_vip_nudge", Date.now() + SUB_NUDGE_DAYS * 86400000);
-    }catch(e){}
-  }
-  function subMaybeNudge(){
-    try{
-      if(!SESSION || SESSION === "guest") return;
-      if(vipRankOf() >= 1) return;
-      if(!document.getElementById("app")) return;
-      if(document.querySelector(".auth")) return;              /* شاشة الدخول */
-      var until = +(LS.get("yn_vip_nudge") || 0);
-      if(Date.now() < until) return;
-      if(document.getElementById("ynsubov")) return;
-      subShow();
-    }catch(e){}
-  }
-
-  function injectSettings(){
+    function injectSettings(){
     var box = document.getElementById("app");
     if(!box || document.getElementById("yncloud")) return;
     if(!onSettingsPage(box)) return;
@@ -674,8 +553,8 @@
     /* كارت الحساب القديم (اسم المستخدم) مالوش لازمة بعد جوجل */
     if(first && uid && /اسم المستخدم/.test(first.textContent || "")) first.remove();
     var h1 = box.querySelector("h1");
-    if(h1) h1.insertAdjacentHTML("afterend", cloudCard() + badgeCard() + subCard());
-    else box.insertAdjacentHTML("afterbegin", cloudCard() + badgeCard() + subCard());
+    if(h1) h1.insertAdjacentHTML("afterend", cloudCard() + badgeCard());
+    else box.insertAdjacentHTML("afterbegin", cloudCard() + badgeCard());
     box.insertAdjacentHTML("beforeend", contactCard());
     paintStatus();
   }
@@ -728,8 +607,7 @@
     if(document.getElementById("yncloud")) paintStatus();
     try{ paintAvatar(); }catch(e){}
     /* الكروت بتتحقن تاني لو الصفحة اترسمت قبل ما الجلسة تتحمّل */
-    setTimeout(function(){ try{ subMaybeNudge(); }catch(e){} }, 6000);
-    setInterval(function(){ try{ stripCards(); injectSettings(); paintStatus(); paintAvatar(); subMaybeNudge(); }catch(e){} }, 1200);
+    setInterval(function(){ try{ stripCards(); injectSettings(); paintStatus(); paintAvatar(); }catch(e){} }, 1200);
     setTimeout(function(){ try{ checkAdmin(); }catch(e){} }, 1500);
 
     window.addEventListener("online", function(){ if(uid) scheduleSync(); });
@@ -813,12 +691,6 @@
     },
     syncNow: function(){ pushNow(); },
     setBadge: setBadge,
-    subShow: function(){ try{ LS.set("yn_vip_nudge", 0); }catch(e){} subShow(); },
-    subPay: subPay,
-    subClosePay: subClosePay,
-    subCopyNum: subCopyNum,
-    subLater: subLater,
-    _subPreview: function(){ subShow(); },
     status: function(){ return { ready: ready, uid: uid, status: status, email: gEmail, lastSyncAt: lastSyncAt }; },
     _merge: mergeData,
     _snap: currentSnap
