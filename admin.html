@@ -222,7 +222,7 @@ function render(){
       (ROLE === "admin" ? '<div class="acts">' +
         '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
-        '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : 'gold') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
+        '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : 'diamond') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
       '</div>' : '') +
@@ -263,8 +263,15 @@ function removeSupervisor(em){
 
 function badgeOptions(cur){
   var out = '<option value=""' + (cur ? "" : " selected") + '>بدون شارة</option>';
-  (window.YNB ? YNB.list : []).forEach(function(b){
-    out += '<option value="' + b.id + '"' + (b.id === cur ? " selected" : "") + '>' + esc(b.ar) + '</option>';
+  var groups = [["legendary","أسطوري"],["rare","نادر"],["common","عادي"]];
+  (window.YNB ? groups : []).forEach(function(g){
+    var items = YNB.list.filter(function(b){ return b.r === g[0]; });
+    if(!items.length) return;
+    out += '<optgroup label="' + g[1] + '">';
+    items.forEach(function(b){
+      out += '<option value="' + b.id + '"' + (b.id === cur ? " selected" : "") + '>' + esc(b.ar) + '</option>';
+    });
+    out += '</optgroup>';
   });
   return out;
 }
@@ -282,7 +289,7 @@ function toggleBan(uid, ban){
   });
 }
 function vipBadge(tier){
-  var names = { gold: "ذهبي", silver: "فضي", diamond: "ماسي" };
+  var names = { gold: "ذهبي", silver: "فضي", diamond: "VIP ماسي" };
   return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + (names[tier] || tier) + '</b></span>';
 }
 function toggleVip(uid, tier){
