@@ -1459,6 +1459,43 @@ function remBanner(){const c=remCfg();if(!c||!c.on)return "";
    حاجة تقدر تنبّه. البانر القديم في الرئيسية فاضل شغال كبديل. */
 const YN_ICON="assets/i1ebc383d424a.png";
 function notifOK(){return typeof Notification!=="undefined";}
+/* ---------- تنبيه المذاكرة بره البرنامج (service worker) ---------- */
+function swReg(){ try{ return (navigator.serviceWorker && navigator.serviceWorker.ready) ? navigator.serviceWorker.ready : null; }catch(e){ return null; } }
+function swNotify(title, body, data){
+  var reg = swReg();
+  if(!reg) return Promise.reject(new Error("no-sw"));
+  return reg.then(function(r){
+    return r.showNotification(title, {body:body, tag:"yn-reminder", renotify:true, lang:"ar", dir:"rtl",
+      icon:"./assets/icon-192.png", badge:"./assets/icon-192.png", data:data||{url:"./"}});
+  });
+}
+function swReminderPush(showNow, body){
+  try{
+    var c = remCfg() || {};
+    var msg = {type:"yn-reminder-cfg", cfg:{on:!!c.on, t:c.t||"18:00", body:body||"", showNow:!!showNow}};
+    var reg = swReg();
+    if(!reg) return;
+    reg.then(function(r){ if(r.active) r.active.postMessage(msg); });
+  }catch(e){}
+}
+function swBoot(){
+  setTimeout(function(){ try{ swReminderPush(false); swPeriodic(); }catch(e){} }, 4000);
+}
+function swPeriodic(){
+  try{
+    if(!("serviceWorker" in navigator) || !("PeriodicSyncManager" in window)) return;
+    navigator.serviceWorker.ready.then(function(reg){
+      if(!reg.periodicSync) return;
+      var p = (navigator.permissions && navigator.permissions.query)
+        ? navigator.permissions.query({name:"periodic-background-sync"}).catch(function(){ return {state:"granted"}; })
+        : Promise.resolve({state:"granted"});
+      p.then(function(st){
+        if(st && st.state === "denied") return;
+        reg.periodicSync.register("yn-reminder", {minInterval: 6*3600*1000}).catch(function(){});
+      });
+    });
+  }catch(e){}
+}
 function notifPerm(){try{return notifOK()?Notification.permission:"unsupported";}catch(e){return "unsupported";}}
 function askNotify(){
  try{
@@ -1508,6 +1545,7 @@ settings=function(){_setBase.apply(null,arguments);vnav(4);
  const save=()=>{const t=document.getElementById("remt").value||"18:00";
   const on=document.getElementById("remon").checked;
   LS.set("yn_rem",JSON.stringify({on:on,t:t}));
+  swReminderPush(false); if(on) swPeriodic();
   if(on)askNotify();                     /* طلب إذن الإشعارات أول مرة يفعّل التذكير بس */
   const sv=document.getElementById("remsv");if(sv)sv.textContent="✓ اتحفظ";};
  box.querySelector("#remt").addEventListener("change",save);
@@ -2594,8 +2632,8 @@ function settings(){ if(!SESSION){ authPage("login"); return; } at("settings",[]
    '<div class="setbox" id="rembox"><h3>⏰ '+T("تذكير المذاكرة","Study reminder")+'</h3>'+
    '<p class="n">'+T("لما تفتح البرنامج بعد الوقت ده ومتكونش خلصت درس النهاردة، هيطلعلك تنبيه فوق في الرئيسية.",
                      "If you open the app after this time without finishing a lesson today, a banner shows at the top of Home.")+'</p>'+
-   '<p class="n">'+T("لو وافقت على الإشعارات، هيوصلك إشعار من النظام باسم الدرس الجاي — بس وانت فاتح البرنامج (حتى لو في تاب تاني)، لأن مفيش سيرفر يبعتلك وانت مقفّل.",
-                     "If you allow notifications you also get a system notification naming your next lesson, but only while the app is open (even in a background tab). There is no server to wake you when it is closed.")+'</p>'+
+   '<p class="n">'+T("لو وافقت على الإشعارات، هيوصلك إشعار من النظام باسم الدرس الجاي — وانت فاتح البرنامج أو التاب في الخلفية. على أندرويد بعد ما تثبّت البرنامج، كروم ممكن يوصّله كمان والبرنامج مقفول، بس ده مرة في اليوم تقريبًا وتوقيته مش مضمون.",
+                     "If you allow notifications you get a system notification naming your next lesson while the app is open or in a background tab. On Android, once the app is installed, Chrome may also deliver it while the app is closed, but roughly once a day and the timing is not guaranteed.")+'</p>'+
    '<div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">'+
    '<input type="time" id="remt" value="'+(c.t||"18:00")+'" style="padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px">'+
    '<label style="display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700"><input type="checkbox" id="remon" '+(c.on?"checked":"")+'> '+
@@ -2617,6 +2655,8 @@ function settings(){ if(!SESSION){ authPage("login"); return; } at("settings",[]
   var save=function(){ var t=(document.getElementById("remt").value||"18:00");
     var on=document.getElementById("remon").checked;
     LS.set("yn_rem",JSON.stringify({on:on,t:t}));
+    swReminderPush(false); if(on) swPeriodic();
+  swReminderPush(false); if(on) swPeriodic();
     if(on)askNotify();
     var sv=document.getElementById("remsv"); if(sv)sv.textContent="✓ "+T("اتحفظ","Saved"); };
   var ti=document.getElementById("remt"), ck=document.getElementById("remon");
@@ -2704,8 +2744,14 @@ function fireReminder(){ var r=remindDue(); if(!r)return false;
   if(notifPerm()!=="granted")return false;
   var t=r.t;
   var body=t?(T("فاضل: "+t.s.ar+" — "+t.l[0],"Next up: "+t.s.n+" — "+t.l[0])):T("كل الدروس خلصت، افتح البرنامج وذاكر شوية","All lessons are done. Open the app and revise a little");
+  var title=T("⏰ وقت المذاكرة — يلا نذاكر","⏰ Time to study — Yalla Nezaker");
   try{
-    var nn=new Notification(T("⏰ وقت المذاكرة — يلا نذاكر","⏰ Time to study — Yalla Nezaker"),
+    if(swReg()){
+      swNotify(title, body, {url:"./"});
+      swReminderPush(true, body);
+      LS.set("yn_notified",r.d); return true;
+    }
+    var nn=new Notification(title,
       {body:body,icon:YN_ICON,tag:"yn-reminder",lang:(LANG==="en"?"en":"ar"),dir:(LANG==="en"?"ltr":"rtl")});
     nn.onclick=function(){ try{ window.focus(); if(t)les(t.q[0],t.q[1],t.q[2]); else home(); }catch(e){} try{nn.close();}catch(e){} };
     LS.set("yn_notified",r.d); return true;

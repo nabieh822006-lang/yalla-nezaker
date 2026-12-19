@@ -4,7 +4,7 @@
    (مش بننزّل الـ 328 ميجا كلهم مرة واحدة).
    غرفة المذاكرة (Jitsi) وفيديوهات يوتيوب لازم نت. */
 
-const SHELL_CACHE = 'yn-shell-v14';   /* index.html + manifest */
+const SHELL_CACHE = 'yn-shell-v15';   /* index.html + manifest */
 const ASSET_CACHE = 'yn-assets';     /* صور الدروس (أسماء ثابتة بالمحتوى) */
 const VIDEO_CACHE = 'yn-videos';     /* فيديوهات اتفرج عليها المستخدم */
 const SHELL_URLS = ['./', './index.html', './manifest.webmanifest'];
@@ -233,3 +233,77 @@ function withTimeout(promise, ms) {
     );
   });
 }
+
+/* ---------- تنبيهات المذاكرة (من غير سيرفر) ----------
+   الصفحة بتبعت إعدادات التذكير هنا، والـSW بيحفظها في الكاش.
+   - 'periodicsync': كروم على أندرويد (بعد تثبيت التطبيق) بيصحّي الـSW
+     كل فترة (مش مضمونة، وعادةً مرة في اليوم على الأقل) حتى لو التطبيق مقفول.
+   - 'message': الصفحة بتحدّث الإعدادات + بتطلب إشعار فورًا لو الوقت جه.
+   الإشعار بيروح بـ registration.showNotification عشان يشتغل والتاب في الخلفية. */
+
+const REM_CACHE = 'yn-reminder-cfg';
+const REM_KEY = './__yn-reminder';
+
+async function remSave(cfg) {
+  const c = await caches.open(REM_CACHE);
+  await c.put(REM_KEY, new Response(JSON.stringify(cfg || {}), { headers: { 'content-type': 'application/json' } }));
+}
+async function remLoad() {
+  try {
+    const c = await caches.open(REM_CACHE);
+    const r = await c.match(REM_KEY);
+    if (!r) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+function remDue(cfg, now) {
+  if (!cfg || !cfg.on) return false;
+  const t = String(cfg.t || '18:00').split(':');
+  const target = (parseInt(t[0], 10) || 0) * 60 + (parseInt(t[1], 10) || 0);
+  const cur = now.getHours() * 60 + now.getMinutes();
+  return cur >= target;
+}
+async function remShow(cfg) {
+  const title = '⏰ وقت المذاكرة — يلا نذاكر';
+  const body = cfg && cfg.body ? cfg.body : 'افتح البرنامج وذاكر درس واحد النهاردة';
+  await self.registration.showNotification(title, {
+    body, tag: 'yn-reminder', renotify: true, lang: 'ar', dir: 'rtl',
+    icon: './assets/icon-192.png', badge: './assets/icon-192.png',
+    data: { url: './' }
+  });
+}
+
+self.addEventListener('message', (event) => {
+  const d = event.data || {};
+  if (d.type !== 'yn-reminder-cfg') return;
+  event.waitUntil((async () => {
+    await remSave(d.cfg);
+    if (d.cfg && d.cfg.showNow) {
+      try { await remShow(d.cfg); } catch (e) {}
+    }
+  })());
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag !== 'yn-reminder') return;
+  event.waitUntil((async () => {
+    const cfg = await remLoad();
+    if (!remDue(cfg, new Date())) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (cfg.lastShown === today) return;
+    cfg.lastShown = today;
+    await remSave(cfg);
+    await remShow(cfg);
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if ('focus' in c) { try { await c.focus(); return; } catch (e) {} }
+    }
+    await self.clients.openWindow('./');
+  })());
+});
