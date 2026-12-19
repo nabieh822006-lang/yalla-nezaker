@@ -261,6 +261,8 @@ body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;paddi
 .v-roomlibhint{font-size:12.5px;opacity:.75}
 .v-roomlib{display:none;position:absolute;top:52px;inset-inline-start:10px;width:300px;max-height:calc(100% - 110px);overflow:auto;padding:10px 12px;border-radius:14px;background:#0b2742;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px -16px rgba(0,0,0,.8);z-index:9}
 .v-roomlib.on{display:block}
+.v-roombox.libopen .v-roomwrap,.v-roombox.libopen .v-roomfoot,.v-roombox.libopen .v-roomdoc,.v-roombox.libopen .v-roomlibbar{padding-inline-start:318px}
+.v-roomwrap,.v-roomfoot,.v-roomdoc,.v-roomlibbar{transition:padding .18s ease}
 .v-roomlib{background:#0e2b46;color:#eef5ff}
 .v-roomlibhead{color:#a9c4e0}
 .v-roomlibb{background:rgba(255,255,255,.10);color:#eef5ff;border-color:rgba(255,255,255,.22)}
@@ -1996,10 +1998,16 @@ function roomLibUnits(i){
   }
   box.innerHTML=h; box.setAttribute("data-open","1");
 }
+function roomLibSet(open){
+  var lib=document.getElementById("v-roomlib");
+  var box=document.querySelector(".v-roombox");
+  if(lib) lib.className=open?"v-roomlib on":"v-roomlib";
+  if(box){ if(open) box.classList.add("libopen"); else box.classList.remove("libopen"); }
+}
 function roomLibToggle(){
   var lib=document.getElementById("v-roomlib");
   if(!lib) return;
-  lib.className=(lib.className.indexOf("on")>=0)?"v-roomlib":"v-roomlib on";
+  roomLibSet(lib.className.indexOf("on")<0);
 }
 function roomLibOpen(i,j,k){
   var s=S[i], l=s.u[j].l[k], key=i+"-"+j+"-"+k, w=document.getElementById("v-roomwrap");
@@ -2019,7 +2027,7 @@ function roomLibOpen(i,j,k){
     '<div class="v-doc'+ar(s)+'">'+l[1]+(E[key]?("<hr>"+E[key]):"")+'</div>'+pages;
   w.className="v-roomwrap shrunken";
   doc.className="v-roomdoc on";
-  document.getElementById("v-roomlib").className="v-roomlib";
+  roomLibSet(false);
   try{ doc.scrollTop=0; }catch(e){}
 }
 function roomLibClose(){
