@@ -224,7 +224,7 @@ function render(){
         '<small>سجل: ' + fmt(r.created) + ' · آخر ظهور: ' + fmt(r.lastSeen) + ' · دروس: ' + r.done + '</small></div>' +
       '<span class="pill ' + (r.banned ? 'ban' : (isOnline(r.lastSeen) ? 'on' : '')) + '">' + (r.banned ? 'محظور' : (isOnline(r.lastSeen) ? 'متصل' : 'مش متصل')) + '</span>' +
       (ROLE === "admin" ? '<div class="acts">' +
-        '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge) + '</select>' +
+        '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge, vipLevel(r.vip)) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
         '<select class="bdsel" onchange="setVip(\'' + r.uid + '\', this.value)">' + vipOptions(r.vip) + '</select>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
@@ -265,11 +265,13 @@ function removeSupervisor(em){
   });
 }
 
-function badgeOptions(cur){
+function badgeOptions(cur, vipLvl){
+  var lvl = { gold: 1, diamond: 2, black: 3 }[vipLvl] || (vipLvl === true ? 3 : 0);
   var out = '<option value=""' + (cur ? "" : " selected") + '>بدون شارة</option>';
   var groups = [["vip","VIP"],["legendary","أسطوري"],["rare","نادر"],["common","عادي"]];
   (window.YNB ? groups : []).forEach(function(g){
     var items = YNB.group(g[0]);
+    if(g[0] === "vip") items = items.filter(function(b){ return YNB.vipRank(b.id) <= lvl; });
     if(!items.length) return;
     out += '<optgroup label="' + g[1] + '">';
     items.forEach(function(b){
