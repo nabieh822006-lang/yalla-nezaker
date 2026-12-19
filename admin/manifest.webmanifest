@@ -1,5 +1,5 @@
 {
- "id": "./",
+ "id": "/yalla-nezaker/admin/",
  "name": "إدارة يلا نذاكر",
  "short_name": "إدارة",
  "lang": "ar",
@@ -13,19 +13,19 @@
  "description": "لوحة إدارة يلا نذاكر: الطلبة، الإحصائيات، الشارات ودرجات VIP",
  "icons": [
   {
-   "src": "../assets/i1ebc383d424a.png",
+   "src": "../assets/admin-icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "../assets/i0d981b18c808.png",
+   "src": "../assets/admin-icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "../assets/i0d981b18c808.png",
+   "src": "../assets/admin-icon-mask.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
