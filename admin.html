@@ -263,9 +263,9 @@ function removeSupervisor(em){
 
 function badgeOptions(cur){
   var out = '<option value=""' + (cur ? "" : " selected") + '>بدون شارة</option>';
-  var groups = [["legendary","أسطوري"],["rare","نادر"],["common","عادي"]];
+  var groups = [["vip","VIP"],["legendary","أسطوري"],["rare","نادر"],["common","عادي"]];
   (window.YNB ? groups : []).forEach(function(g){
-    var items = YNB.list.filter(function(b){ return b.r === g[0]; });
+    var items = YNB.group(g[0]);
     if(!items.length) return;
     out += '<optgroup label="' + g[1] + '">';
     items.forEach(function(b){
