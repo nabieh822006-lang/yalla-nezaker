@@ -3810,6 +3810,13 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       var c = (err && err.code) || String(err);
       if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request"){ return; }
       lastAuthErr = c;
+      var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      if(standalone){
+        /* جوه التطبيق المتثبت: التحويل الكامل بيتكسر على أندرويد، فبنوجّه
+           المستخدم يفتح البرنامج في كروم عادي ويكمّل الدخول هناك (نفس التخزين). */
+        showStandaloneHelp();
+        return;
+      }
       try{ sessionStorage.setItem("yn_auth_redirect", "1"); }catch(e){}
       auth.signInWithRedirect(provider).catch(function(e2){
         lastAuthErr = ((e2 && e2.code) || c);
@@ -3819,6 +3826,21 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     });
   }
   var lastAuthErr = "";
+  function showStandaloneHelp(){
+    try{
+      if(document.getElementById("ynstandalone")) return;
+      var box = document.querySelector(".auth");
+      if(!box) return;
+      var p = document.createElement("div");
+      p.id = "ynstandalone";
+      p.style.cssText = "margin-top:14px;padding:12px;border-radius:12px;background:rgba(185,28,28,.08);border:1px solid rgba(185,28,28,.35);font-size:13.5px;line-height:1.6";
+      p.innerHTML = '<b>' + T("الدخول من جوه التطبيق مش شغال على الجهاز ده.","Sign-in inside the installed app is not working on this device.") + '</b><br>' +
+        T("افتح البرنامج في كروم عادي وسجّل الدخول هناك مرة واحدة — بعدها التطبيق هيلاقيك مسجّل.","Open the app in normal Chrome and sign in once there — after that the app will find you signed in.") + '<br>' +
+        '<a class="gbtn" style="text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="' + location.origin + location.pathname + '">' +
+        T("افتح في كروم","Open in Chrome") + '</a>';
+      box.appendChild(p);
+    }catch(e){}
+  }
   function paintAuthErr(){
     try{
       var el = document.getElementById("ynautherr");
