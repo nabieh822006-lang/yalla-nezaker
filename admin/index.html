@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة يلا نذاكر — الطلاب</title>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A2440">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة يلا نذاكر">
+<link rel="apple-touch-icon" href="../assets/i1ebc383d424a.png">
+<style>
+:root{--bg:#F3F6FB;--card:#fff;--tx:#1f2328;--mu:#5b626c;--bd:#d1d5db;--brand:#0A2440;--ok:#15803d;--no:#b91c1c;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#1f2227;--card:#2a2e35;--tx:#eceef1;--mu:#a3aab4;--bd:#3c414a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+header{background:var(--brand);color:#fff;border-radius:18px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}
+header small{opacity:.8}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+.btn.gh{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.btn.no{background:var(--no)}
+.btn.ok{background:var(--ok)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;padding:13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;font-weight:700;cursor:pointer;margin:18px auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px}
+.stat small{color:var(--mu)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{padding:7px 12px;font-size:13.5px}
+.row:last-child{border-bottom:0}
+.av{width:44px;height:44px;border-radius:50%;background:#dbe3ee;display:grid;place-items:center;font-weight:700;color:var(--brand);overflow:hidden;flex:0 0 44px}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:var(--mu);font-size:12.5px}
+.vipbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #b8860b;background:linear-gradient(135deg,#fff3c4,#f5c542 45%,#d99b0b);color:#3a2600;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.18)}
+.vipbadge svg{width:11px;height:11px;fill:#7a4b00}
+.vipbadge.silver{border-color:#9aa6b2;background:linear-gradient(135deg,#f7fafc,#cfd8e3 50%,#9aa6b2);color:#20303f}
+.vipbadge.diamond{border-color:#6f8fd6;background:linear-gradient(135deg,#eaf3ff,#a9c8f5 50%,#6f8fd6);color:#10243f}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e6ebf2;color:var(--brand)}
+.pill.on{background:#dcfce7;color:var(--ok)}
+.pill.ban{background:#fee2e2;color:var(--no)}
+.msg{color:var(--mu);text-align:center;padding:18px}
+.err{color:var(--no)}
+.ynb{display:inline-block;vertical-align:middle;line-height:0;flex:0 0 auto}
+.ynb svg{display:block;overflow:visible}
+.ynbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:6px}
+.ynbcell{border:1px solid transparent;background:transparent;border-radius:10px;padding:4px;cursor:pointer;display:grid;place-items:center;line-height:0}
+.ynbcell:hover{border-color:var(--bd);background:var(--bg)}
+.ynbcell.on{border-color:var(--brand);background:var(--bg)}
+select.bdsel{padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13.5px;font-family:inherit;max-width:150px}
+input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>إدارة يلا نذاكر</h1>
+      <small id="who">—</small>
+    </div>
+    <button class="btn gh" id="out" style="display:none" onclick="signOut()">خروج</button>
+  </header>
+
+  <div id="gate">
+    <button class="gbtn" onclick="signIn()" id="gbtn">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.8 6.1C12.2 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.1 5.5c4.2-3.9 7.1-9.6 7.1-16.8z"/><path fill="#FBBC05" d="M10.3 28.7A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-1.9 1.3-4.5 2.3-8.8 2.3-6.4 0-11.8-3.7-13.7-8.8l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg>
+      <span>ادخل بحساب جوجل</span>
+    </button>
+    <div class="msg" id="gateMsg">الصفحة دي للمسؤول بس.</div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="nTotal">0</b><small>طالب مسجل</small></div>
+      <div class="stat"><b id="nOnline">0</b><small>فاتحين دلوقتي (آخر ٥ دقايق)</small></div>
+      <div class="stat"><b id="nToday">0</b><small>دخلوا النهاردة</small></div>
+      <div class="stat"><b id="nBanned">0</b><small>محظورين</small></div>
+    </div>
+    <div class="card" id="supCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:17px">المشرفين (مدرسين)</h3>
+      <p class="msg" style="text-align:start;padding:0 0 8px">المشرف يشوف الإحصائيات وقايمة الطلبة وتقدمهم.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input type="email" id="supEmail" placeholder="إيميل المشرف (جوجل)" dir="ltr" style="flex:1;min-width:220px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px">
+        <button class="btn" onclick="addSupervisor()">إضافة مشرف</button>
+      </div>
+      <div id="supList" class="msg">—</div>
+    </div>
+    <div class="card">
+      <input type="search" id="q" placeholder="دوّر بالاسم…" oninput="render()">
+      <div id="list" class="msg">بيحمّل…</div>
+    </div>
+  </div>
+</div>
+
+<script src="../badges.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
+<script>
+var FBCFG = {
+  apiKey: "AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI",
+  authDomain: "yalla-nezaker.firebaseapp.com",
+  projectId: "yalla-nezaker",
+  storageBucket: "yalla-nezaker.firebasestorage.app",
+  messagingSenderId: "649053921597",
+  appId: "1:649053921597:web:df5810c8f3fc1252f5e554"
+};
+var auth, db, rows = [], users = null, ROLE = null;
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function toMs(v){
+  if(!v) return 0;
+  if(typeof v === "number") return v;
+  if(typeof v === "string") { var t = Date.parse(v); return isNaN(t) ? 0 : t; }
+  if(v.toDate) { try{ return v.toDate().getTime(); }catch(e){ return 0; } }
+  if(v.seconds) return v.seconds * 1000;
+  return 0;
+}
+function fmt(ms){
+  if(!ms) return "—";
+  var d = new Date(ms), now = Date.now(), diff = (now - ms) / 1000;
+  if(diff < 90) return "دلوقتي";
+  if(diff < 3600) return "من " + Math.round(diff / 60) + " دقيقة";
+  if(diff < 86400) return "من " + Math.round(diff / 3600) + " ساعة";
+  if(diff < 172800) return "امبارح";
+  return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+}
+function isOnline(ms){ return ms && (Date.now() - ms) < 5 * 60 * 1000; }
+
+function signIn(){
+  var p = new firebase.auth.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: "select_account" });
+  auth.signInWithPopup(p).catch(function(e){
+    if(e && /popup/.test(e.code || "")) auth.signInWithRedirect(p);
+    else document.getElementById("gateMsg").textContent = "مش عارف أفتح تسجيل الدخول: " + (e && e.code || e);
+  });
+}
+function signOut(){ auth.signOut(); }
+
+var OWNER_EMAILS = ["yousefsayed1422011@gmail.com", "nabieh822006@gmail.com"];
+
+function boot(){
+  firebase.initializeApp(FBCFG);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  auth.onAuthStateChanged(function(u){
+    var gate = document.getElementById("gate"), panel = document.getElementById("panel");
+    if(!u){ gate.style.display = ""; panel.style.display = "none"; document.getElementById("out").style.display = "none"; document.getElementById("who").textContent = "—"; return; }
+    document.getElementById("who").textContent = "بيتحقق من الصلاحية…";
+    /* الصلاحية بتتأكد من السيرفر: الطالب مش قادر يقرأ المستند ده، فبيرجع permission-denied */
+    var email = u.email || "";
+    var ownerEmail = OWNER_EMAILS.indexOf((email || "").toLowerCase()) >= 0;
+    (ownerEmail ? Promise.resolve("admin") : db.collection("config").doc("admin").get().then(function(snap){
+      if(snap.exists) return "admin";
+      return db.collection("supervisors").doc(email).get().then(function(s2){
+        return s2.exists ? "supervisor" : null;
+      }).catch(function(){ return null; });
+    })).then(function(r){
+      if(!r) throw new Error("no-role");
+      ROLE = r;
+      document.getElementById("who").textContent = email + " · " + (r === "admin" ? "صاحب البرنامج" : "مشرف");
+      gate.style.display = "none";
+      panel.style.display = "";
+      document.getElementById("out").style.display = "";
+      var sup = document.getElementById("supCard");
+      if(sup) sup.style.display = (r === "admin") ? "" : "none";
+      if(r === "admin") loadSupervisors();
+      load();
+    }).catch(function(){
+      gate.style.display = "";
+      panel.style.display = "none";
+      document.getElementById("who").textContent = "—";
+      document.getElementById("out").style.display = "none";
+      document.getElementById("gateMsg").innerHTML = '<span class="err">الحساب ده (' + esc(u.email) + ') مش حساب صاحب البرنامج.</span> ' +
+        '<button class="btn gh" onclick="location.reload()" style="margin-top:10px">جرّب تاني</button>';
+      document.getElementById("gbtn").style.display = "none";
+    });
+  });
+}
+
+function load(){
+  document.getElementById("list").textContent = "بيحمّل…";
+  db.collection("users").get().then(function(snap){
+    rows = [];
+    snap.forEach(function(doc){
+      var d = doc.data() || {};
+      rows.push({
+        uid: doc.id,
+        name: d.name || "طالب",
+        photo: d.photo || "",
+        created: toMs(d.createdAt),
+        lastSeen: toMs(d.lastSeen),
+        done: (d.doneCount != null) ? d.doneCount : (Array.isArray(d.done) ? d.done.length : 0),
+        banned: d.banned === true,
+        vip: d.vip || "",
+        badge: d.badge || ""
+      });
+    });
+    rows.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
+    document.getElementById("nTotal").textContent = rows.length;
+    document.getElementById("nOnline").textContent = rows.filter(function(r){ return isOnline(r.lastSeen); }).length;
+    var startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+    document.getElementById("nToday").textContent = rows.filter(function(r){ return r.lastSeen >= startOfDay.getTime(); }).length;
+    document.getElementById("nBanned").textContent = rows.filter(function(r){ return r.banned; }).length;
+    render();
+  }).catch(function(e){
+    document.getElementById("list").innerHTML = '<span class="err">مش قادر أقرأ البيانات: ' + esc(e && e.code || e) + '</span>';
+  });
+}
+
+function render(){
+  var q = (document.getElementById("q").value || "").trim().toLowerCase();
+  var list = rows.filter(function(r){ return !q || r.name.toLowerCase().indexOf(q) >= 0; });
+  var box = document.getElementById("list");
+  if(!list.length){ box.className = "msg"; box.textContent = rows.length ? "مفيش نتايج للبحث." : "لسه مفيش طلاب سجلوا بحساب جوجل."; return; }
+  box.className = "";
+  box.innerHTML = list.map(function(r){
+    var av = r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer">' : esc((r.name || "ط").charAt(0));
+    return '<div class="row">' +
+      '<div class="av">' + av + '</div>' +
+      '<div class="who"><b>' + esc(r.name) +
+        (r.badge && window.YNB ? ' ' + YNB.el(r.badge, 16) : '') + (r.vip ? ' ' + vipBadge(r.vip) : '') + '</b>' +
+        '<small>سجل: ' + fmt(r.created) + ' · آخر ظهور: ' + fmt(r.lastSeen) + ' · دروس: ' + r.done + '</small></div>' +
+      '<span class="pill ' + (r.banned ? 'ban' : (isOnline(r.lastSeen) ? 'on' : '')) + '">' + (r.banned ? 'محظور' : (isOnline(r.lastSeen) ? 'متصل' : 'مش متصل')) + '</span>' +
+      (ROLE === "admin" ? '<div class="acts">' +
+        '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge, vipLevel(r.vip)) + '</select>' +
+        '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
+        '<select class="bdsel" onchange="setVip(\'' + r.uid + '\', this.value)">' + vipOptions(r.vip) + '</select>' +
+        '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
+        '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
+      '</div>' : '') +
+    '</div>';
+  }).join("");
+}
+
+function loadSupervisors(){
+  var box = document.getElementById("supList");
+  if(!box) return;
+  db.collection("supervisors").get().then(function(snap){
+    var list = [];
+    snap.forEach(function(d){ list.push(d.id); });
+    if(!list.length){ box.className = "msg"; box.textContent = "لسه مفيش مشرفين."; return; }
+    box.className = "";
+    box.innerHTML = list.map(function(em){
+      return '<div class="row"><div class="who"><b dir="ltr">' + esc(em) + '</b></div>' +
+        '<div class="acts"><button class="btn no" onclick="removeSupervisor(\'' + esc(em) + '\')">شيل</button></div></div>';
+    }).join("");
+  }).catch(function(e){
+    box.innerHTML = '<span class="err">مش قادر أقرأ المشرفين: ' + esc(e && e.code || e) + '</span>';
+  });
+}
+function addSupervisor(){
+  var el = document.getElementById("supEmail");
+  var em = (el.value || "").trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ alert("اكتب إيميل صحيح."); return; }
+  db.collection("supervisors").doc(em).set({ addedAt: Date.now(), role: "supervisor", addedBy: (auth.currentUser && auth.currentUser.email) || "" })
+    .then(function(){ el.value = ""; loadSupervisors(); })
+    .catch(function(e){ alert("مش قادر أضيف المشرف: " + (e && e.code || e)); });
+}
+function removeSupervisor(em){
+  if(!confirm("تشيل صلاحية المشرف من " + em + "؟")) return;
+  db.collection("supervisors").doc(em).delete().then(loadSupervisors).catch(function(e){
+    alert("مش قادر أشيل المشرف: " + (e && e.code || e));
+  });
+}
+
+function badgeOptions(cur, vipLvl){
+  var lvl = { gold: 1, diamond: 2, black: 3 }[vipLvl] || (vipLvl === true ? 3 : 0);
+  var out = '<option value=""' + (cur ? "" : " selected") + '>بدون شارة</option>';
+  var groups = [["vip","VIP"],["legendary","أسطوري"],["rare","نادر"],["common","عادي"]];
+  (window.YNB ? groups : []).forEach(function(g){
+    var items = YNB.group(g[0]);
+    if(g[0] === "vip") items = items.filter(function(b){ return YNB.vipRank(b.id) <= lvl; });
+    if(!items.length) return;
+    out += '<optgroup label="' + g[1] + '">';
+    items.forEach(function(b){
+      out += '<option value="' + b.id + '"' + (b.id === cur ? " selected" : "") + '>' + esc(b.ar) + '</option>';
+    });
+    out += '</optgroup>';
+  });
+  return out;
+}
+function setBadge(uid, id){
+  id = id || "";
+  if(id && !(window.YNB && YNB.has(id))) return;
+  db.collection("users").doc(uid).update({ badge: id, badgeAt: Date.now() }).then(load).catch(function(e){
+    alert("مش قادر أغيّر الشارة: " + (e && e.code || e));
+  });
+}
+function toggleBan(uid, ban){
+  if(ban && !confirm("تحظر الطالب ده؟ هيقفل عليه البرنامج فورًا.")) return;
+  db.collection("users").doc(uid).update({ banned: !!ban }).then(load).catch(function(e){
+    alert("مش قادر أغيّر الحالة: " + (e && e.code || e));
+  });
+}
+function vipBadge(tier){
+  var names = { gold: "VIP ذهبي", diamond: "VIP ماسي", black: "VIP أسود", silver: "VIP فضي" };
+  return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + (names[tier] || tier) + '</b></span>';
+}
+function vipLevel(v){
+  if(v === true) return "black";
+  return (v === "gold" || v === "diamond" || v === "black") ? v : "";
+}
+function vipOptions(cur){
+  var c = vipLevel(cur);
+  var out = '<option value=""' + (c ? "" : " selected") + '>بدون VIP</option>' +
+    '<option value="gold"' + (c === "gold" ? " selected" : "") + '>VIP ذهبي</option>' +
+    '<option value="diamond"' + (c === "diamond" ? " selected" : "") + '>VIP ماسي</option>' +
+    '<option value="black"' + (c === "black" ? " selected" : "") + '>VIP أسود</option>';
+  return out;
+}
+function setVip(uid, level){
+  level = (level === "gold" || level === "diamond" || level === "black") ? level : "";
+  db.collection("users").doc(uid).update({ vip: level }).then(load).catch(function(e){
+    alert("مش قادر أغيّر الـVIP: " + (e && e.code || e));
+  });
+}
+function resetProgress(uid){
+  if(!confirm("تصفير تقدم الطالب ده؟ الدروس والدرجات هتتمسح.")) return;
+  db.collection("users").doc(uid).update({ done: [], doneCount: 0, scores: [], today: { d: "", keys: [] }, updatedAt: Date.now() })
+    .then(load).catch(function(e){ alert("مش قادر أصفّر التقدم: " + (e && e.code || e)); });
+}
+function deleteStudent(uid){
+  if(!confirm("حذف بيانات الطالب ده نهائيًا؟")) return;
+  db.collection("users").doc(uid).delete().then(load).catch(function(e){ alert("مش قادر أحذف: " + (e && e.code || e)); });
+}
+
+boot();
+setInterval(function(){ if(users !== null || document.getElementById("panel").style.display !== "none") load(); }, 60000);
+</script>
+<script>
+if("serviceWorker" in navigator){ addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){}); }); }
+</script>
+</body>
+</html>
