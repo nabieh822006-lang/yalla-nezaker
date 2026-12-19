@@ -3863,6 +3863,8 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     }
     if(document.getElementById("yncloud")) paintStatus();
     try{ paintAvatar(); }catch(e){}
+    /* الكروت بتتحقن تاني لو الصفحة اترسمت قبل ما الجلسة تتحمّل */
+    setInterval(function(){ try{ injectSettings(); paintStatus(); paintAvatar(); }catch(e){} }, 1200);
     setTimeout(function(){ try{ checkAdmin(); }catch(e){} }, 1500);
 
     window.addEventListener("online", function(){ if(uid) scheduleSync(); });
