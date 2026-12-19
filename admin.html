@@ -138,6 +138,8 @@ function signIn(){
 }
 function signOut(){ auth.signOut(); }
 
+var OWNER_EMAIL = "yousefsayed1422011@gmail.com";
+
 function boot(){
   firebase.initializeApp(FBCFG);
   auth = firebase.auth();
@@ -148,15 +150,16 @@ function boot(){
     document.getElementById("who").textContent = "بيتحقق من الصلاحية…";
     /* الصلاحية بتتأكد من السيرفر: الطالب مش قادر يقرأ المستند ده، فبيرجع permission-denied */
     var email = u.email || "";
-    db.collection("config").doc("admin").get().then(function(snap){
+    var ownerEmail = (email || "").toLowerCase() === OWNER_EMAIL;
+    (ownerEmail ? Promise.resolve("admin") : db.collection("config").doc("admin").get().then(function(snap){
       if(snap.exists) return "admin";
       return db.collection("supervisors").doc(email).get().then(function(s2){
         return s2.exists ? "supervisor" : null;
       }).catch(function(){ return null; });
-    }).then(function(r){
+    })).then(function(r){
       if(!r) throw new Error("no-role");
       ROLE = r;
-      document.getElementById("who").textContent = email + " · " + (r === "admin" ? "مسؤول" : "مشرف");
+      document.getElementById("who").textContent = email + " · " + (r === "admin" ? "صاحب البرنامج" : "مشرف");
       gate.style.display = "none";
       panel.style.display = "";
       document.getElementById("out").style.display = "";
@@ -169,7 +172,8 @@ function boot(){
       panel.style.display = "none";
       document.getElementById("who").textContent = "—";
       document.getElementById("out").style.display = "none";
-      document.getElementById("gateMsg").innerHTML = '<span class="err">الحساب ده (' + esc(u.email) + ') مش حساب المسؤول.</span>';
+      document.getElementById("gateMsg").innerHTML = '<span class="err">الحساب ده (' + esc(u.email) + ') مش حساب صاحب البرنامج.</span> ' +
+        '<button class="btn gh" onclick="location.reload()" style="margin-top:10px">جرّب تاني</button>';
       document.getElementById("gbtn").style.display = "none";
     });
   });
@@ -222,7 +226,7 @@ function render(){
       (ROLE === "admin" ? '<div class="acts">' +
         '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
-        '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : 'diamond') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
+        '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : '1') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
       '</div>' : '') +
@@ -293,7 +297,7 @@ function vipBadge(tier){
   return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + (names[tier] || tier) + '</b></span>';
 }
 function toggleVip(uid, tier){
-  db.collection("users").doc(uid).update({ vip: tier || "" }).then(load).catch(function(e){
+  db.collection("users").doc(uid).update({ vip: !!tier }).then(load).catch(function(e){
     alert("مش قادر أغيّر الـVIP: " + (e && e.code || e));
   });
 }

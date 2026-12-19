@@ -3764,7 +3764,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   }
 
   function badgeCard(){
-    if(!SESSION || SESSION === "guest" || isAdmin) return "";
+    if(!SESSION || SESSION === "guest") return "";
     var cur = chipBadgeId();
     var html = '<div class="setbox" id="ynbadge"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
       '<p class="n">' + T("اختار الشارة اللي تظهر جنب اسمك. تقدر تغيّرها في أي وقت.", "Pick the badge shown next to your name. You can change it any time.") + '</p>';
