@@ -4155,7 +4155,9 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   function subCard(){
     if(!SESSION || SESSION === "guest") return "";
     var lvl = vipRankOf();
-    var isBlack = lvl >= 3;
+    /* أي نوع VIP (ذهبي/ماسي/أسود) مش بيشوف كارت الاشتراك خالص */
+    if(lvl >= 1) return "";
+    var isBlack = false;
     var html = '<div class="setbox" id="ynsub"><h3>⭐ ' + T("الاشتراك","Subscription") + '</h3>' +
       '<p class="n">' + T("حالتك دلوقتي: ","Your status: ") + '<b>' + subStatusText() + '</b></p>';
     if(isBlack){
@@ -4238,7 +4240,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   function subMaybeNudge(){
     try{
       if(!SESSION || SESSION === "guest") return;
-      if(vipRankOf() >= 3) return;
+      if(vipRankOf() >= 1) return;
       if(!document.getElementById("app")) return;
       if(document.querySelector(".auth")) return;              /* شاشة الدخول */
       var until = +(LS.get("yn_vip_nudge") || 0);
