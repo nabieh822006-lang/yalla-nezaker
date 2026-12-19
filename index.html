@@ -3855,7 +3855,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     A.innerHTML = '<div class="auth"><div class="logo-mini">' + logo + '</div>' +
       '<h1>' + T("تسجيل الدخول", "Sign in") + '</h1>' +
       '<p class="n">' + note + '</p>' + btn +
-      '<button class="link" onclick="enterGuest()">' + T("الدخول من غير حساب — التقدم على الجهاز بس", "Continue without an account — progress stays on this device") + '</button>' +
+
       '<p class="n" style="margin-top:18px;font-size:12.5px">' + T("بنستخدم حساب جوجل للدخول بس، ومش بنبعت إيميلات ولا منشورات.", "Google is only used to sign in. No emails or posts.") + '</p>' +
       '</div>';
   }
@@ -3964,9 +3964,32 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     }catch(e){}
   }
 
+  function onSettingsPage(box){
+    try{
+      var h3s = box.querySelectorAll(".setbox h3");
+      for(var i=0;i<h3s.length;i++){
+        var t = (h3s[i].textContent||"");
+        if(t.indexOf("اللغة")>=0 || t.indexOf("المظهر")>=0 || t.indexOf("بياناتك")>=0 ||
+           t.indexOf("Language")>=0 || t.indexOf("Appearance")>=0 || t.indexOf("Your data")>=0) return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function stripCards(){
+    try{
+      var box = document.getElementById("app");
+      if(!box || onSettingsPage(box)) return;
+      ["yncloud","ynbadge","yncontact"].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el && el.parentNode) el.parentNode.removeChild(el);
+      });
+    }catch(e){}
+  }
+
   function injectSettings(){
     var box = document.getElementById("app");
     if(!box || document.getElementById("yncloud")) return;
+    if(!onSettingsPage(box)) return;
     var first = box.querySelector(".setbox");
     /* كارت الحساب القديم (اسم المستخدم) مالوش لازمة بعد جوجل */
     if(first && uid && /اسم المستخدم/.test(first.textContent || "")) first.remove();
@@ -4010,7 +4033,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     if(document.getElementById("yncloud")) paintStatus();
     try{ paintAvatar(); }catch(e){}
     /* الكروت بتتحقن تاني لو الصفحة اترسمت قبل ما الجلسة تتحمّل */
-    setInterval(function(){ try{ injectSettings(); paintStatus(); paintAvatar(); }catch(e){} }, 1200);
+    setInterval(function(){ try{ stripCards(); injectSettings(); paintStatus(); paintAvatar(); }catch(e){} }, 1200);
     setTimeout(function(){ try{ checkAdmin(); }catch(e){} }, 1500);
 
     window.addEventListener("online", function(){ if(uid) scheduleSync(); });
