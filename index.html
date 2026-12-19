@@ -3628,6 +3628,15 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + T(nm[0], nm[1]) + '</b></span>';
   }
 
+  function chipBadgeId(rec){
+    rec = rec || myRec();
+    var b = rec.badge || "";
+    if(!window.YNB) return "";
+    if(rec.vip) return YNB.isVip(b) ? b : "vip_black";
+    if(b) return b;
+    return isAdmin() ? "star_black" : "";
+  }
+
   function myRec(){ try{ return usersAll()[SESSION] || {}; }catch(e){ return {}; } }
   function profilePhoto(){ return myRec().photo || ""; }
 
@@ -3663,14 +3672,11 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     var html = ph
       ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer">'
       : '<span class="ph">' + esc((nm || "ط").charAt(0)) + '</span>';
-    var bId = rec.vip && window.YNB && YNB.isVip(rec.badge) ? rec.badge
-      : (rec.vip ? "vip_black" : (isAdmin ? "star_black" : (rec.badge || "")));
+    var bId = chipBadgeId(rec);
     var bd = (bId && window.YNB) ? YNB.el(bId, 16) : "";
     html += '<span class="un"><b>' + esc(nm) + '</b>';
     if(bd) html = html.replace('</b>', '</b>' + bd);
-    if(rec.vip){
-      html += '<small>' + vipBadge(rec.vip) + '</small>';
-    }
+
     html += '</span>';
     el.innerHTML = html;
     brand.appendChild(el);
@@ -3736,8 +3742,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       html += '<p class="gst" id="yncloudst"></p>' +
         '<p class="n">' + T("مسجل بحساب: ", "Signed in as: ") + '<b dir="ltr">' + esc(who) + '</b>' +
         (isAdmin ? ' ' + (window.YNB ? YNB.el("star_black", 16) : '') + ' <span class="n">' + T("مسؤول البرنامج", "App admin") + '</span>' : '') +
-        (myRec().badge && window.YNB ? ' ' + YNB.el(myRec().badge, 16) : (myRec().vip && window.YNB ? ' ' + YNB.el("vip_black", 16) : '')) +
-        (myRec().vip ? ' ' + vipBadge(myRec().vip) : '') + '</p>' +
+        (chipBadgeId() && window.YNB ? ' ' + YNB.el(chipBadgeId(), 16) : '') + '</p>' +
         '<p class="n">' + T("تقدّمك محفوظ على السيرفر، ولو غيّرت الجهاز سجّل بنفس الحساب وهتلاقيه.", "Your progress is saved on the server. On another device, sign in with the same account and it is there.") + '</p>' +
         '<div class="v-btns"><button class="v-btn gh" onclick="YNCloud.syncNow()">' + T("حفظ دلوقتي", "Save now") + '</button>' +
         '<button class="v-btn gh" onclick="YNCloud.signOut()">' + T("فصل الحساب", "Disconnect account") + '</button></div>';
@@ -3760,7 +3765,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
 
   function badgeCard(){
     if(!SESSION || SESSION === "guest" || isAdmin) return "";
-    var cur = myRec().badge || "";
+    var cur = chipBadgeId();
     var html = '<div class="setbox" id="ynbadge"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
       '<p class="n">' + T("اختار الشارة اللي تظهر جنب اسمك. تقدر تغيّرها في أي وقت.", "Pick the badge shown next to your name. You can change it any time.") + '</p>';
     var isVip = !!rec.vip;
