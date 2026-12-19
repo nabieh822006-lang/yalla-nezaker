@@ -3573,7 +3573,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     var cs = [a.createdAt || 0, b.createdAt || 0].filter(function(x){ return x > 0; });
     out.createdAt = cs.length ? Math.min.apply(null, cs) : Date.now();
     out.banned = (b.banned === true) || (a.banned === true);
-    out.vip = b.vip || a.vip || "";   /* الأدمن بس بيغيّرها */
+    out.vip = (b.vip !== undefined && b.vip !== null && b.vip !== "") ? b.vip : (a.vip || "");
     /* الشارة: الطالب بيختارها والأدمن يقدر يغيّرها — الأحدث زمنًا هو اللي يكسب */
     var ba = a.badgeAt || 0, bb = b.badgeAt || 0;
     if(bb >= ba){ out.badge = b.badge || ""; out.badgeAt = bb || ba; }
@@ -3900,7 +3900,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   function badgeCard(){
     if(!SESSION || SESSION === "guest") return "";
     var cur = chipBadgeId();
-    var html = '<div class="setbox" id="ynbadge"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
+    var html = '<div class="setbox" id="ynbadge" data-vip="' + vipRankOf() + '" data-cur="' + esc(cur) + '"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
       '<p class="n">' + T("اختار الشارة اللي تظهر جنب اسمك. تقدر تغيّرها في أي وقت.", "Pick the badge shown next to your name. You can change it any time.") + '</p>';
     var vipLvl = vipRankOf();
     var groups = [];
@@ -3953,8 +3953,13 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   function ensureBadgeCard(){
     try{
       if(!document.getElementById("yncloud")) return;
-      if(document.getElementById("ynbadge")) return;
       if(!SESSION || SESSION === "guest") return;
+      var old = document.getElementById("ynbadge");
+      var lvl = String(vipRankOf()), cur = chipBadgeId();
+      if(old){
+        if(old.getAttribute("data-vip") === lvl && old.getAttribute("data-cur") === cur) return;
+        old.parentNode.removeChild(old);
+      }
       document.getElementById("yncloud").insertAdjacentHTML("afterend", badgeCard());
     }catch(e){}
   }
