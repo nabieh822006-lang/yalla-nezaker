@@ -1,7 +1,7 @@
 {
  "id": "./admin/",
  "name": "إدارة يلا نذاكر",
- "short_name": "إدارة يلا نذاكر",
+ "short_name": "إدارة",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
