@@ -1098,6 +1098,39 @@ html[dir="rtl"] .yn-dash>*{direction:rtl}
 .dlapp a{color:var(--pr);text-decoration:none;border-bottom:1px dashed currentColor;padding-bottom:1px}
 .dlapp span{display:block;color:var(--mu);font-size:11.5px;margin-top:2px}
 </style>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<script defer src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
+<style>
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd,#d1d5db);background:var(--card,#fff);color:var(--tx,#1f2328);font-size:16px;font-weight:700;cursor:pointer;margin:10px 0 0}
+.gnote{color:var(--mu,#5b626c);font-size:13px;text-align:center;margin:8px 0 10px}
+.gor{display:flex;align-items:center;gap:10px;color:var(--mu,#5b626c);font-size:13px;margin:12px 0 4px}
+.gor:before,.gor:after{content:"";flex:1;height:1px;background:var(--bd,#d1d5db)}
+.gst{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.gst .dot{width:9px;height:9px;border-radius:50%;background:#9aa3ae;display:inline-block;flex:0 0 9px}
+.gst .dot.on{background:#15803d}.gst .dot.sync{background:#d97706}.gst .dot.err{background:#b91c1c}
+.yn-user{display:flex;align-items:center;gap:8px;margin-inline-start:auto;color:inherit}
+.yn-user img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.yn-user .ph{width:38px;height:38px;border-radius:50%;background:#0A2440;color:#fff;display:grid;place-items:center;font-weight:700}
+.yn-user b{font-size:14px}
+.vipbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #b8860b;background:linear-gradient(135deg,#fff3c4,#f5c542 45%,#d99b0b);color:#3a2600;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.18)}
+ .vipbadge svg{width:11px;height:11px;fill:#7a4b00}
+ .vipbadge.silver{border-color:#9aa6b2;background:linear-gradient(135deg,#f7fafc,#cfd8e3 50%,#9aa6b2);color:#20303f}
+ .vipbadge.silver svg{fill:#4b5c6b}
+ .vipbadge.diamond{border-color:#6f8fd6;background:linear-gradient(135deg,#eaf3ff,#a9c8f5 50%,#6f8fd6);color:#10243f}
+ .vipbadge.diamond svg{fill:#1b3a6b}
+ .yn-user .un{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px;line-height:1.3}
+ .yn-user .un b{font-size:14px;color:inherit}
+ .yn-user .adm{color:#f4c95d;font-size:11.5px}
+ .ynb{display:inline-block;vertical-align:middle;line-height:0;flex:0 0 auto}
+ .ynb svg{display:block;overflow:visible}
+ .yn-user .un .ynb{margin-inline-start:5px}
+ .ynbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;margin-top:8px}
+ .ynbcell{border:1px solid transparent;background:transparent;border-radius:11px;padding:5px;cursor:pointer;display:grid;place-items:center;line-height:0}
+ .ynbcell:hover{border-color:var(--bd,#d1d5db);background:rgba(0,0,0,.04)}
+ .ynbcell.on{border-color:#0A2440;box-shadow:0 0 0 2px rgba(10,36,64,.18)}
+</style>
 </head><body><div id="splash" aria-hidden="true"><div class="logo"></div><div class="dots"><i></i><i></i><i></i></div></div><div class="shell"><main class="main"><div class="vw"><div class="brand" role="img" aria-label="مدرسة أونسي ساويرس"></div><div class="w" id="app"></div></div></main></div><nav class="v-nav"><a onclick="home()" class="on"><i>🏠</i>الرئيسية</a><a onclick="goSubjects()"><i>📚</i>المواد</a><a onclick="progressPage()"><i>📊</i>التقدم</a><a onclick="achievements()"><i>🏆</i>إنجازات</a><a onclick="settings()"><i>⚙️</i>إعدادات</a><a onclick="helpPage()"><i>❓</i>مساعدة</a></nav>
 <script>
 // [سؤال, الإجابة الصحيحة, خطأ1, خطأ2]
@@ -3246,4 +3279,624 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       });
     }).catch(function(){});
   });
-})();</script></body></html>
+})();</script><script>
+/* ===== شارات الاسم (إيموجي ستاتس) — 30 شارة لامعة قابلة للاختيار ===== */
+(function(){
+  "use strict";
+  var LIST = [{"id": "star_blue", "ar": "نجمة أزرق", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#5ec2ff", "b": "#1268e0", "ic": "#ffffff"}, {"id": "star_gold", "ar": "نجمة دهبي", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#ffe07a", "b": "#e09a10", "ic": "#ffffff"}, {"id": "star_purple", "ar": "نجمة بنفسجي", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#c79bff", "b": "#7a2ee0", "ic": "#ffffff"}, {"id": "star_black", "ar": "نجمة سودة", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#5c6070", "b": "#14161c", "ic": "#ffffff"}, {"id": "star_silver", "ar": "نجمة فضي", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#f4f7fb", "b": "#9aa6b8", "ic": "#3a4252"}, {"id": "star_green", "ar": "نجمة أخضر", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#9bf29a", "b": "#1c9b45", "ic": "#ffffff"}, {"id": "star_red", "ar": "نجمة أحمر", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#ff9d92", "b": "#d0211f", "ic": "#ffffff"}, {"id": "star_pink", "ar": "نجمة وردي", "g": "<path d=\"M12 2.4l3 6.2 6.8.9-4.9 4.7 1.2 6.8L12 17.7 5.9 21l1.2-6.8L2.2 9.5l6.8-.9z\"/>", "t": "#ffb0e0", "b": "#d81c8a", "ic": "#ffffff"}, {"id": "bolt_yellow", "ar": "برق", "g": "<path d=\"M13.4 1.8 4.6 13.6h5.2L8.9 22.2 18.6 9.6h-5.6z\"/>", "t": "#ffe264", "b": "#e88a05", "ic": "#ffffff"}, {"id": "moon_blue", "ar": "قمر", "g": "<path d=\"M15.6 2.1A10.1 10.1 0 1 0 21.4 15.9 8.1 8.1 0 0 1 15.6 2.1z\"/>", "t": "#b6d8ff", "b": "#2b5ea8", "ic": "#ffffff"}, {"id": "diamond_cyan", "ar": "ماسة", "g": "<path d=\"M12 2.2 21.2 8.8 12 21.8 2.8 8.8z\"/><path d=\"M2.8 8.8h18.4M12 2.2 8.6 8.8 12 21.8 15.4 8.8z\" fill=\"none\" stroke=\"rgba(0,0,0,.28)\" stroke-width=\"1.1\"/>", "t": "#c6f6ff", "b": "#1591b8", "ic": "#ffffff"}, {"id": "heart_red", "ar": "قلب أحمر", "g": "<path d=\"M12 21.2S3.1 15.6 3.1 9.9A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 8.9 3.1c0 5.7-8.9 11.3-8.9 11.3z\"/>", "t": "#ff9a9a", "b": "#cf1420", "ic": "#ffffff"}, {"id": "heart_black", "ar": "قلب أسود", "g": "<path d=\"M12 21.2S3.1 15.6 3.1 9.9A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 8.9 3.1c0 5.7-8.9 11.3-8.9 11.3z\"/>", "t": "#5b5f6e", "b": "#12141a", "ic": "#ffffff"}, {"id": "skull", "ar": "جمجمة", "g": "<path d=\"M12 2.1c-4.7 0-8.2 3.3-8.2 7.8 0 2.7 1.2 4.6 2.7 5.8v3.3c0 1 .7 1.7 1.7 1.7h7.6c1 0 1.7-.7 1.7-1.7v-3.3c1.5-1.2 2.7-3.1 2.7-5.8 0-4.5-3.5-7.8-8.2-7.8z\"/><g fill=\"#15161c\"><ellipse cx=\"8.9\" cy=\"10.4\" rx=\"2.1\" ry=\"2.5\"/><ellipse cx=\"15.1\" cy=\"10.4\" rx=\"2.1\" ry=\"2.5\"/><path d=\"M11.2 14.4h1.6l-.8 1.9z\"/><path d=\"M9.4 18.4h1.2v2.3H9.4zM11.4 18.4h1.2v2.3h-1.2zM13.4 18.4h1.2v2.3h-1.2z\"/></g>", "t": "#f2f5fa", "b": "#9aa3b4", "ic": "#ffffff"}, {"id": "flame", "ar": "شعلة", "g": "<path d=\"M12.6 1.4c.6 3.1-1.3 4.5-2.6 6.2-1.2 1.6-2.4 3.3-2.4 5.6 0 1.9.9 3.3 2.2 4.1-.5-1.5-.2-2.9.9-4.2.4 1.5 1.4 2.2 2.3 3.2 1 1.1 1.6 2.2 1.3 3.6 1.9-1 3.2-3 3.2-5.4 0-2.2-1-4-2.3-5.7-1.1-1.4-2.3-2.7-2.4-4.6z\"/><path d=\"M12.4 10.2c1.9 2.4 3.2 3.6 3.2 5.4a3.2 3.2 0 0 1-6.4 0c0-1.8 1.3-3 3.2-5.4z\" fill=\"rgba(255,255,255,.5)\"/>", "t": "#ffd36b", "b": "#e03a00", "ic": "#ffffff"}, {"id": "crown_gold", "ar": "تاج", "g": "<path d=\"M2.6 7.4 7.4 11 12 4.6 16.6 11l4.8-3.6-1.5 11.4H4.1z\"/>", "t": "#ffe37a", "b": "#d99a06", "ic": "#ffffff"}, {"id": "eye_cyan", "ar": "عين", "g": "<path d=\"M12 5.4C6.6 5.4 2.6 12 2.6 12S6.6 18.6 12 18.6 21.4 12 21.4 12 17.4 5.4 12 5.4z\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\" fill=\"#15161c\"/><circle cx=\"12.9\" cy=\"10.9\" r=\"1.1\" fill=\"#fff\"/>", "t": "#a9f0ff", "b": "#0e7fa8", "ic": "#ffffff"}, {"id": "spider", "ar": "عنكبوت", "g": "<g stroke=\"currentColor\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M8.4 9.6 3.6 6.4M8.2 12.6H2.9M8.6 15.4 4.2 18.8M15.6 9.6 20.4 6.4M15.8 12.6h5.3M15.4 15.4l4.4 3.4\"/></g><ellipse cx=\"12\" cy=\"14.4\" rx=\"3.9\" ry=\"4.6\"/><circle cx=\"12\" cy=\"8.4\" r=\"2.9\"/>", "t": "#8d93a6", "b": "#101218", "ic": "#ffffff"}, {"id": "devil", "ar": "شيطان", "g": "<path d=\"M5.6 8.2C4.6 5.4 5.2 3 5.2 3s2.9.9 4.4 3.2M18.4 8.2c1-2.8.4-5.2.4-5.2s-2.9.9-4.4 3.2\"/><path d=\"M12 4.6c4.5 0 7.9 3.1 7.9 7.4 0 4.4-3.4 7.6-7.9 7.6s-7.9-3.2-7.9-7.6c0-4.3 3.4-7.4 7.9-7.4z\"/><g fill=\"#15161c\"><ellipse cx=\"9.2\" cy=\"11.4\" rx=\"1.4\" ry=\"1.8\"/><ellipse cx=\"14.8\" cy=\"11.4\" rx=\"1.4\" ry=\"1.8\"/><path d=\"M9 15.4c1.9 1.4 4.1 1.4 6 0-1.3 2.1-4.7 2.1-6 0z\"/></g>", "t": "#ff9c8a", "b": "#c01010", "ic": "#ffffff"}, {"id": "mask_black", "ar": "قناع أسود", "g": "<path d=\"M3.6 5.6h16.8v5.6c0 4.6-3.8 8-8.4 8s-8.4-3.4-8.4-8z\"/><g fill=\"#15161c\"><path d=\"M7.2 9.4c1.4-.6 2.6-.2 3.2.8-1.3.6-2.5.3-3.2-.8zM16.8 9.4c-1.4-.6-2.6-.2-3.2.8 1.3.6 2.5.3 3.2-.8z\"/><path d=\"M8.6 15.4h6.8l-3.4 2.6z\"/></g>", "t": "#6c7182", "b": "#0e1014", "ic": "#ffffff"}, {"id": "mask_white", "ar": "قناع أبيض", "g": "<path d=\"M3.6 5.6h16.8v5.6c0 4.6-3.8 8-8.4 8s-8.4-3.4-8.4-8z\"/><g fill=\"#15161c\"><path d=\"M7.2 9.4c1.4-.6 2.6-.2 3.2.8-1.3.6-2.5.3-3.2-.8zM16.8 9.4c-1.4-.6-2.6-.2-3.2.8 1.3.6 2.5.3 3.2-.8z\"/><path d=\"M8.6 15.4h6.8l-3.4 2.6z\"/></g>", "t": "#ffffff", "b": "#b9c2d0", "ic": "#ffffff"}, {"id": "vip_gold", "ar": "VIP", "g": "<text x=\"12\" y=\"16.4\" text-anchor=\"middle\" font-family=\"Arial Black,Arial,sans-serif\" font-size=\"9.4\" font-weight=\"900\" letter-spacing=\".4\">VIP</text>", "t": "#ffe89a", "b": "#c98b00", "ic": "#3a2600"}, {"id": "medal_gold", "ar": "ميدالية", "g": "<path d=\"M7.4 2.2 11 9.4l1.9-2.4-2.6-4.8zM16.6 2.2 13 9.4l-1.9-2.4 2.6-4.8z\" fill=\"rgba(0,0,0,.35)\"/><circle cx=\"12\" cy=\"14.8\" r=\"6.8\"/><circle cx=\"12\" cy=\"14.8\" r=\"4.3\" fill=\"rgba(0,0,0,.3)\"/><path d=\"M12 11.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z\" fill=\"rgba(255,255,255,.9)\"/>", "t": "#ffe37a", "b": "#cf8f05", "ic": "#ffffff"}, {"id": "rose", "ar": "وردة", "g": "<circle cx=\"12\" cy=\"7.6\" r=\"4.2\"/><circle cx=\"7.4\" cy=\"12\" r=\"4.2\" opacity=\".92\"/><circle cx=\"16.6\" cy=\"12\" r=\"4.2\" opacity=\".92\"/><circle cx=\"9.6\" cy=\"17.2\" r=\"4.2\" opacity=\".88\"/><circle cx=\"14.4\" cy=\"17.2\" r=\"4.2\" opacity=\".88\"/><circle cx=\"12\" cy=\"12.4\" r=\"2.4\" fill=\"rgba(0,0,0,.4)\"/>", "t": "#ffa8c8", "b": "#c2185b", "ic": "#ffffff"}, {"id": "toxic_green", "ar": "TOXIC", "g": "<text x=\"12\" y=\"15.8\" text-anchor=\"middle\" font-family=\"Arial Black,Arial,sans-serif\" font-size=\"6.4\" font-weight=\"900\" letter-spacing=\"-.2\">TOXIC</text>", "t": "#a8ff6a", "b": "#2b7a00", "ic": "#ffffff"}, {"id": "ghost", "ar": "شبح", "g": "<path d=\"M12 2.2a7.3 7.3 0 0 0-7.3 7.3v12l2.4-2.1 2.5 2.1 2.4-2.1 2.4 2.1 2.5-2.1 2.4 2.1v-12A7.3 7.3 0 0 0 12 2.2z\"/><g fill=\"#15161c\"><ellipse cx=\"9.4\" cy=\"10\" rx=\"1.4\" ry=\"1.8\"/><ellipse cx=\"14.6\" cy=\"10\" rx=\"1.4\" ry=\"1.8\"/><circle cx=\"12\" cy=\"14.2\" r=\"1.3\"/></g>", "t": "#e8f0ff", "b": "#8d9bb0", "ic": "#ffffff"}, {"id": "oni", "ar": "أوني", "g": "<path d=\"M4.4 6.2 2.4 2.6l4.2 1.6M19.6 6.2l2-3.6-4.2 1.6\"/><path d=\"M12 4.2c4.7 0 8.2 3 8.2 7.4 0 4.6-3.5 8-8.2 8s-8.2-3.4-8.2-8c0-4.4 3.5-7.4 8.2-7.4z\"/><g fill=\"#15161c\"><path d=\"M6.6 10.2c1.6-.9 3.2-.5 3.9.7-1.6.9-3.2.5-3.9-.7zM17.4 10.2c-1.6-.9-3.2-.5-3.9.7 1.6.9 3.2.5 3.9-.7z\"/><path d=\"M7.6 14.6h8.8l-4.4 3.4z\"/></g>", "t": "#ff9d7a", "b": "#b8160d", "ic": "#ffffff"}, {"id": "bolt_blue", "ar": "برق أزرق", "g": "<path d=\"M8.2 1.8 3 13.2h4.6L6.4 22.2l7.4-9.8h-4.8l1.6-10.6zM17.6 9.4l-1.4 6.2h2.6l-2.6 5.4 1-6.2h-2.6z\"/>", "t": "#9fd4ff", "b": "#1540b8", "ic": "#ffffff"}, {"id": "moon_purple", "ar": "قمر بنفسجي", "g": "<path d=\"M15.6 2.1A10.1 10.1 0 1 0 21.4 15.9 8.1 8.1 0 0 1 15.6 2.1z\"/>", "t": "#d5b8ff", "b": "#5a1fbd", "ic": "#ffffff"}, {"id": "diamond_purple", "ar": "ماسة بنفسجي", "g": "<path d=\"M12 2.2 21.2 8.8 12 21.8 2.8 8.8z\"/><path d=\"M2.8 8.8h18.4M12 2.2 8.6 8.8 12 21.8 15.4 8.8z\" fill=\"none\" stroke=\"rgba(0,0,0,.28)\" stroke-width=\"1.1\"/>", "t": "#e2c8ff", "b": "#6a1fd0", "ic": "#ffffff"}];
+  var MAP = {};
+  LIST.forEach(function(b){ MAP[b.id] = b; });
+  var seq = 0;
+
+  function el(id, size){
+    var b = MAP[id];
+    if(!b) return "";
+    size = size || 16;
+    var u = "ynb" + (++seq);
+    return '<span class="ynb" style="width:' + size + 'px;height:' + size + 'px">' +
+      '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="' + u + '" x1="0" y1="0" x2="0.42" y2="1"><stop offset="0" stop-color="' + b.t + '"/><stop offset="1" stop-color="' + b.b + '"/></linearGradient>' +
+      '<linearGradient id="' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + u + 'd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>' +
+      '<filter id="' + u + 'f" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy=".9" stdDeviation=".85" flood-color="#000" flood-opacity=".45"/></filter>' +
+      '<clipPath id="' + u + 'c"><rect x="1" y="1" width="22" height="22" rx="6.6"/></clipPath>' +
+      '</defs>' +
+      '<rect x="1" y="1" width="22" height="22" rx="6.6" fill="url(#' + u + ')" filter="url(#' + u + 'f)"/>' +
+      '<g clip-path="url(#' + u + 'c)"><rect x="1" y="1" width="22" height="11" fill="url(#' + u + 's)"/><rect x="1" y="12" width="22" height="11" fill="url(#' + u + 'd)"/></g>' +
+      '<rect x="1" y="1" width="22" height="22" rx="6.6" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="1.05"/>' +
+      '<rect x="2.1" y="2.1" width="19.8" height="19.8" rx="5.6" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".6"/>' +
+      '<g fill="' + b.ic + '" stroke="none">' + b.g + '</g>' +
+      '</svg></span>';
+  }
+
+  window.YNB = {
+    ids: LIST.map(function(b){ return b.id; }),
+    list: LIST,
+    has: function(id){ return !!MAP[id]; },
+    el: el,
+    label: function(id){ return MAP[id] ? MAP[id].ar : ""; }
+  };
+})();
+
+</script>
+<script>
+/* ===== يلا نذاكر — حفظ التقدم على السحابة (تسجيل دخول بجوجل + Firestore) ===== */
+(function(){
+  "use strict";
+  var FBCFG = {
+    apiKey: "AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI",
+    authDomain: "yalla-nezaker.firebaseapp.com",
+    projectId: "yalla-nezaker",
+    storageBucket: "yalla-nezaker.firebasestorage.app",
+    messagingSenderId: "649053921597",
+    appId: "1:649053921597:web:df5810c8f3fc1252f5e554"
+  };
+  var K_G = "yn_google";
+  var app = null, auth = null, db = null;
+  var ready = false, uid = null, gEmail = "", gName = "";
+  var status = "off";            /* off | syncing | on | offline | err */
+  var lastSyncAt = 0, pushTimer = null, busy = false, lastSnap = "";
+  var isAdmin = false;
+
+  function T(a, e){ return (typeof LANG !== "undefined" && LANG === "en") ? (e || a) : a; }
+  function gc(k, d){ try{ var v = LS.get(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function sc(k, v){ try{ LS.set(k, JSON.stringify(v)); }catch(e){} }
+  function now(){ return Date.now(); }
+  function validKey(k){ return typeof k === "string" && /^\d+-\d+-\d+$/.test(k); }
+
+  var GICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.8 6.1C12.2 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.1 5.5c4.2-3.9 7.1-9.6 7.1-16.8z"/><path fill="#FBBC05" d="M10.3 28.7A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-1.9 1.3-4.5 2.3-8.8 2.3-6.4 0-11.8-3.7-13.7-8.8l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg>';
+
+  /* ---------- البيانات ---------- */
+  function localUser(){
+    var u = {};
+    try{ u = usersAll()[SESSION] || {}; }catch(e){}
+    return u;
+  }
+  function currentSnap(){
+    var d = {
+      v: 1,
+      done: Object.keys(DONE).filter(function(k){ return DONE[k]; }).sort(),
+      scores: (typeof scoresAll === "function") ? scoresAll() : [],
+      plan: (typeof planCfg === "function") ? planCfg() : null,
+      rem: (typeof remCfg === "function") ? remCfg() : null,
+      today: (typeof todayRec === "function") ? todayRec() : null,
+      timer: (typeof timerState === "function") ? timerState() : null,
+      last: LS.get("yn_last") || "",
+      lang: (typeof LANG !== "undefined" ? LANG : "ar"),
+      theme: LS.get("yn_theme") || "auto",
+      name: localUser().name || "",
+      photo: localUser().photo || "",
+      provider: localUser().provider || "",
+      createdAt: localUser().createdAt || 0,
+      vip: localUser().vip || "",
+      badge: localUser().badge || "",
+      badgeAt: localUser().badgeAt || 0,
+      doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
+    };
+    return d;
+  }
+  function snapKey(d){ var c = JSON.parse(JSON.stringify(d)); delete c.name; delete c.photo; delete c.provider; delete c.doneCount; return JSON.stringify(c); }
+
+  function mergeData(a, b){
+    a = a || {}; b = b || {};
+    var out = { v: 1 };
+    var seen = {};
+    (a.done || []).concat(b.done || []).forEach(function(k){ if(validKey(k)) seen[k] = 1; });
+    out.done = Object.keys(seen).sort();
+
+    var sm = {};
+    (a.scores || []).concat(b.scores || []).forEach(function(s){
+      if(s && typeof s === "object") sm[JSON.stringify([s.t||0, s.k||"quiz", s.s||0, s.c||0, s.n||0])] = s;
+    });
+    out.scores = Object.keys(sm).map(function(k){ return sm[k]; });
+
+    var an = a.updatedAt || 0, bn = b.updatedAt || 0;
+    var newer = bn > an ? b : a, older = bn > an ? a : b;
+    ["plan", "rem", "today", "timer"].forEach(function(f){
+      out[f] = (newer[f] !== undefined && newer[f] !== null) ? newer[f]
+             : (older[f] !== undefined && older[f] !== null) ? older[f] : null;
+    });
+    var la = a.last || "", lb = b.last || "";
+    out.last = la > lb ? la : lb;
+    out.lang = newer.lang || older.lang || "ar";
+    out.theme = newer.theme || older.theme || "auto";
+    /* الملف الشخصي: اللي جاي من الحساب الحالي (a) هو اللي يكسب */
+    out.name = a.name || b.name || "";
+    out.photo = a.photo || b.photo || "";
+    out.provider = a.provider || b.provider || "";
+    out.email = a.email || b.email || "";
+    var cs = [a.createdAt || 0, b.createdAt || 0].filter(function(x){ return x > 0; });
+    out.createdAt = cs.length ? Math.min.apply(null, cs) : Date.now();
+    out.banned = (b.banned === true) || (a.banned === true);
+    out.vip = b.vip || a.vip || "";   /* الأدمن بس بيغيّرها */
+    /* الشارة: الطالب بيختارها والأدمن يقدر يغيّرها — الأحدث زمنًا هو اللي يكسب */
+    var ba = a.badgeAt || 0, bb = b.badgeAt || 0;
+    if(bb >= ba){ out.badge = b.badge || ""; out.badgeAt = bb || ba; }
+    else { out.badge = a.badge || ""; out.badgeAt = ba; }
+    out.doneCount = out.done.length;
+    out.updatedAt = Math.max(an, bn);
+    return out;
+  }
+
+  function applyData(d){
+    if(!d) return;
+    if(SESSION && SESSION !== "guest"){
+      var u = usersAll();
+      var rec = u[SESSION] || { name: d.name || SESSION, hash: "", done: [] };
+      rec.done = (d.done || []).filter(validKey);
+      if(d.name) rec.name = d.name;
+      if(d.photo) rec.photo = d.photo;
+      if(d.provider) rec.provider = d.provider;
+      if(d.createdAt) rec.createdAt = d.createdAt;
+      rec.vip = d.vip || "";
+      if(d.badge !== undefined){ rec.badge = d.badge || ""; }
+      if(d.badgeAt) rec.badgeAt = d.badgeAt;
+      u[SESSION] = rec;
+      saveUsers(u);
+      loadProg(SESSION);
+      try{ setName(rec.name || SESSION); }catch(e){}
+    }
+    if(Array.isArray(d.scores)) cfgSet("yn_scores", d.scores);
+    if(d.plan) cfgSet("yn_plan", d.plan);
+    if(d.rem) cfgSet("yn_rem", d.rem);
+    if(d.today && Array.isArray(d.today.keys)) cfgSet("yn_today", d.today);
+    if(d.timer) cfgSet("yn_timer", d.timer);
+    if(d.last) LS.set("yn_last", d.last);
+    if(d.lang && typeof LANG !== "undefined"){
+      LANG = d.lang;
+      try{ LS.set("yn_lang", LANG); if(typeof applyLang === "function") applyLang(); }catch(e){}
+    }
+    if(d.theme) LS.set("yn_theme", d.theme);
+  }
+
+  /* ---------- الحالة على الشاشة ---------- */
+  function statusText(){
+    if(status === "syncing") return T("بيتحفظ…", "Saving…");
+    if(status === "on") return T("متزامن", "Synced");
+    if(status === "offline") return T("مش متصل — هيتحفظ لما النت يرجع", "Offline — will save when you are back online");
+    if(status === "err") return T("المزامنة وقعت — جرّب تفتح البرنامج تاني", "Sync failed — reopen the app to retry");
+    return T("مش مسجل بجوجل", "Not signed in with Google");
+  }
+  function paintStatus(){
+    var el = document.getElementById("yncloudst");
+    if(!el) return;
+    var cls = status === "on" ? "on" : status === "syncing" ? "sync" : status === "err" ? "err" : "";
+    el.innerHTML = '<span class="dot ' + cls + '"></span><span>' + statusText() + '</span>' +
+      (lastSyncAt && status === "on" ? '<span class="n"> · ' + fmtTime(lastSyncAt) + '</span>' : "");
+  }
+  function setStatus(s){ status = s; paintStatus(); }
+
+  /* ---------- السحابة ---------- */
+  function docRef(){ return db.collection("users").doc(uid); }
+
+  function pushNow(immediate){
+    if(!ready || !uid || !auth.currentUser || busy) return;
+    if(!navigator.onLine){ setStatus("offline"); return; }
+    busy = true;
+    var mine = currentSnap();
+    var ref = docRef();
+    db.runTransaction(function(tx){
+      return tx.get(ref).then(function(snap){
+        var remote = snap.exists ? snap.data() : null;
+        var merged = mergeData(mine, remote || {});
+        merged.email = gEmail || "";
+        merged.updatedAt = now();
+        merged._srv = firebase.firestore.FieldValue.serverTimestamp();
+        tx.set(ref, merged, { merge: false });
+        return merged;
+      });
+    }).then(function(merged){
+      busy = false;
+      lastSyncAt = now();
+      sc("yn_cloud_at", { at: lastSyncAt, uid: uid });
+      applyData(merged);
+      if(merged.banned === true){ lockAccount(); return; }
+      lastSnap = snapKey(currentSnap());
+      setStatus("on");
+      if(immediate !== "quiet"){ try{ if(SESSION) home(); }catch(e){} }
+    }).catch(function(err){
+      busy = false;
+      var code = (err && err.code) || "";
+      if(code.indexOf("permission-denied") >= 0 && uid){
+        /* يمكن الحساب محظور: القراءة مسموحة عشان نعرف السبب */
+        db.collection("users").doc(uid).get().then(function(snap){
+          if(snap.exists && snap.data().banned === true) lockAccount();
+          else setStatus("err");
+        }).catch(function(){ setStatus("err"); });
+        return;
+      }
+      setStatus(navigator.onLine ? "err" : "offline");
+    });
+  }
+  function scheduleSync(){
+    if(!ready || !uid) return;
+    if(pushTimer) clearTimeout(pushTimer);
+    setStatus("syncing");
+    pushTimer = setTimeout(function(){ pushTimer = null; pushNow("quiet"); }, 2500);
+  }
+
+  function enterCloud(user){
+    var key = "g_" + user.uid;
+    gEmail = user.email || "";
+    gName = user.displayName || user.email || "";
+    var prov = "";
+    try{ prov = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || ""; }catch(e){}
+    var mine = currentSnap();
+    mine.updatedAt = (gc("yn_cloud_at", {}).at) || 0;
+    if(gName) mine.name = gName;
+    if(user.photoURL) mine.photo = user.photoURL;
+    if(prov) mine.provider = prov;
+    if(gEmail) mine.email = gEmail;
+    var users = usersAll();
+    var rec = users[key] || { name: gName, hash: "", done: [] };
+    rec.name = gName || rec.name || key;
+    if(user.photoURL) rec.photo = user.photoURL;
+    if(prov) rec.provider = prov;
+    users[key] = rec;
+    saveUsers(users);
+    SESSION = key;
+    LS.set("yn_session", key);
+    sc(K_G, { uid: user.uid, email: gEmail, name: gName });
+    var merged = mergeData(mine, {});
+    applyData(merged);
+    setStatus("syncing");
+    try{ home(); }catch(e){ if(window.console) console.error("YN home failed: " + (e && e.message)); }
+    checkAdmin();
+    pushNow("quiet");
+  }
+
+  function signIn(which){
+    if(!ready){
+      alert(T("البرنامج لسه بيحمّل تسجيل الدخول. استنى ثانية وجرب تاني.", "Sign-in is still loading. Try again in a moment."));
+      return;
+    }
+    which = (which === "facebook") ? "facebook" : "google";
+    var provider = (which === "facebook") ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
+    if(which === "facebook") provider.setCustomParameters({ display: "popup" });
+    else provider.setCustomParameters({ prompt: "select_account" });
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if(standalone){
+      auth.signInWithRedirect(provider).catch(function(){ setStatus("err"); });
+      return;
+    }
+    auth.signInWithPopup(provider).catch(function(err){
+      var c = (err && err.code) || "";
+      if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
+      /* أي مشكلة في النافذة المنبثقة: نكمل بالتحويل المباشر */
+      auth.signInWithRedirect(provider).catch(function(e2){
+        setStatus("err");
+        alert(T("مش عارف أفتح تسجيل دخول جوجل. جرّب تاني.", "Could not open Google sign-in. Try again.") + "\n" + ((e2 && e2.code) || c));
+      });
+    });
+  }
+  function cloudSignOut(){
+    sc(K_G, null);
+    try{ LS.del(K_G); }catch(e){}
+    uid = null; gEmail = ""; gName = "";
+    setStatus("off");
+    if(auth){ try{ auth.signOut(); }catch(e){} }
+  }
+
+  var VIP_NAMES = { gold: ["ذهبي", "Gold"], silver: ["فضي", "Silver"], diamond: ["ماسي", "Diamond"] };
+  function vipBadge(tier){
+    tier = String(tier || "gold");
+    var nm = VIP_NAMES[tier] || VIP_NAMES.gold;
+    return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + T(nm[0], nm[1]) + '</b></span>';
+  }
+
+  function myRec(){ try{ return usersAll()[SESSION] || {}; }catch(e){ return {}; } }
+  function profilePhoto(){ return myRec().photo || ""; }
+
+  function paintAvatar(){
+    /* 1) الأفاتار القديم لو موجود */
+    var av = document.querySelector(".v-av");
+    if(av){
+      var url = profilePhoto();
+      if(url){
+        av.style.backgroundImage = 'url("' + String(url).replace(/"/g, "%22") + '")';
+        av.style.backgroundSize = "cover";
+        av.style.backgroundPosition = "center";
+        av.style.color = "transparent";
+        av.textContent = "";
+      } else {
+        av.style.backgroundImage = "";
+        av.style.color = "";
+      }
+    }
+    /* 2) شارة الحساب في هيدر البرنامج */
+    var brand = document.querySelector(".yn-head .yh-brand");
+    if(!brand) return;
+    var old = brand.querySelector(".yn-user");
+    if(old) old.parentNode.removeChild(old);
+    if(!SESSION || SESSION === "guest") return;
+    var rec = myRec();
+    var nm = rec.name || "";
+    var ph = rec.photo || "";
+    if(!nm && !ph) return;
+    var el = document.createElement("div");
+    el.className = "yn-user";
+    el.setAttribute("dir", "auto");
+    var html = ph
+      ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer">'
+      : '<span class="ph">' + esc((nm || "ط").charAt(0)) + '</span>';
+    var bId = isAdmin ? "star_black" : (rec.badge || "");
+    var bd = (bId && window.YNB) ? YNB.el(bId, 16) : "";
+    html += '<span class="un"><b>' + esc(nm) + '</b>';
+    if(bd) html = html.replace('</b>', '</b>' + bd);
+    if(rec.vip){
+      html += '<small>' + vipBadge(rec.vip) + '</small>';
+    }
+    html += '</span>';
+    el.innerHTML = html;
+    brand.appendChild(el);
+  }
+
+  function checkAdmin(){
+    if(!ready || !uid || !db) return;
+    db.collection("config").doc("admin").get().then(function(snap){
+      isAdmin = snap.exists;
+      if(isAdmin){
+        var r = myRec();
+        if(r.badge !== "star_black"){
+          var uu = usersAll(); var rr = uu[SESSION] || {};
+          rr.badge = "star_black"; rr.badgeAt = Date.now(); uu[SESSION] = rr; saveUsers(uu);
+          pushNow("quiet");
+        }
+      }
+      try{ paintAvatar(); }catch(e){}
+      if(document.getElementById("yncloud")) paintStatus();
+    }).catch(function(){ isAdmin = false; });
+  }
+
+  /* ---------- واجهة تسجيل الدخول ---------- */
+  var FICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.96h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>';
+  function authBlock(){
+    return '<button type="button" class="gbtn" onclick="YNCloud.signIn(\'google\')">' + GICON + '<span>' +
+      T("الدخول بحساب جوجل", "Continue with Google") + '</span></button>' +
+      '<p class="gnote">' + T("تقدّمك يتحفظ على حسابك، وتفتحه من أي جهاز.", "Your progress saves to your account and opens on any device.") + '</p>' +
+      '<div class="gor"><span>' + T("أو بحساب على الجهاز", "or with an account on this device") + '</span></div>';
+  }
+  function loginScreen(){
+    var logo = "";
+    try{ logo = (typeof logoHTML === "function") ? logoHTML() : ""; }catch(e){}
+    var note = ready
+      ? T("سجّل بحساب جوجل عشان تقدّمك يتحفظ على السيرفر وتفتحه من أي جهاز.",
+          "Sign in with Google so your progress is saved and opens on any device.")
+      : T("النت مش متاح دلوقتي. تقدر تفتح البرنامج وتذاكر عادي، وتقدّمك هيتحفظ على الجهاز لحد ما تدخل بحساب.",
+          "No connection right now. You can still open the app and study; progress stays on this device until you sign in.");
+    var btn = ready
+      ? '<button type="button" class="gbtn" onclick="YNCloud.signIn()">' + GICON + '<span>' + T("الدخول بحساب جوجل", "Continue with Google") + '</span></button>'
+      : '';
+    A.innerHTML = '<div class="auth"><div class="logo-mini">' + logo + '</div>' +
+      '<h1>' + T("تسجيل الدخول", "Sign in") + '</h1>' +
+      '<p class="n">' + note + '</p>' + btn +
+      '<button class="link" onclick="enterGuest()">' + T("الدخول من غير حساب — التقدم على الجهاز بس", "Continue without an account — progress stays on this device") + '</button>' +
+      '<p class="n" style="margin-top:18px;font-size:12.5px">' + T("بنستخدم حساب جوجل للدخول بس، ومش بنبعت إيميلات ولا منشورات.", "Google is only used to sign in. No emails or posts.") + '</p>' +
+      '</div>';
+  }
+
+  function injectAuth(){
+    if(!ready){
+      if(!SESSION) loginScreen();
+      return;
+    }
+    loginScreen();
+  }
+
+  function cloudCard(){
+    var signed = !!uid;
+    var html = '<div class="setbox" id="yncloud"><h3>' + T("الحفظ على السحابة", "Cloud save") + '</h3>';
+    if(signed){
+      var who = gEmail || gName || "";
+      html += '<p class="gst" id="yncloudst"></p>' +
+        '<p class="n">' + T("مسجل بحساب: ", "Signed in as: ") + '<b dir="ltr">' + esc(who) + '</b>' +
+        (isAdmin ? ' ' + (window.YNB ? YNB.el("star_black", 16) : '') + ' <span class="n">' + T("مسؤول البرنامج", "App admin") + '</span>' : '') +
+        (myRec().badge && window.YNB ? ' ' + YNB.el(myRec().badge, 16) : '') +
+        (myRec().vip ? ' ' + vipBadge(myRec().vip) : '') + '</p>' +
+        '<p class="n">' + T("تقدّمك محفوظ على السيرفر، ولو غيّرت الجهاز سجّل بنفس الحساب وهتلاقيه.", "Your progress is saved on the server. On another device, sign in with the same account and it is there.") + '</p>' +
+        '<div class="v-btns"><button class="v-btn gh" onclick="YNCloud.syncNow()">' + T("حفظ دلوقتي", "Save now") + '</button>' +
+        '<button class="v-btn gh" onclick="YNCloud.signOut()">' + T("فصل الحساب", "Disconnect account") + '</button></div>';
+    } else {
+      html += '<p class="n">' + T("سجّل بحساب جوجل عشان تقدّمك يتحفظ على السيرفر وتفتحه من أي جهاز. البرنامج بيفضل شغال من غير حساب، بس التقدم ساعتها على الجهاز بس.", "Sign in with Google so your progress is saved on the server and opens on any device. The app keeps working without an account, but then progress stays on this device.") + '</p>' +
+        '<button type="button" class="gbtn" onclick="YNCloud.signIn(\'google\')">' + GICON + '<span>' + T("الدخول بحساب جوجل", "Continue with Google") + '</span></button>';
+    }
+    return html + '</div>';
+  }
+
+  function contactCard(){
+    return '<div class="setbox" id="yncontact"><h3>' + T("تواصل مع المطور", "Contact the developer") + '</h3>' +
+      '<p class="n">' + T("لو في مشكلة، اقتراح، أو حابب تضيف مادة — كلّمنا على طول.", "For a problem, an idea, or a subject you want added, reach us directly.") + '</p>' +
+      '<div class="v-btns" style="display:flex;flex-wrap:wrap;gap:8px">' +
+        '<a class="v-btn gh" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="tel:+201065072820">' +
+          T("اتصال", "Call") + ' · <bdi dir="ltr">01065072820</bdi></a>' +
+        '<a class="v-btn gh" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="https://wa.me/201065072820" target="_blank" rel="noopener">' +
+          T("واتساب", "WhatsApp") + '</a>' +
+        '<a class="v-btn gh" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="mailto:yousefsayed1422011@gmail.com">' +
+          T("إيميل", "Email") + '</a>' +
+      '</div>' +
+      '<p class="n" dir="ltr" style="text-align:start;margin-top:8px"><bdi>+20 106 507 2820</bdi> · yousefsayed1422011@gmail.com</p>' +
+      '</div>';
+  }
+
+  function badgeCard(){
+    if(!SESSION || SESSION === "guest" || isAdmin) return "";
+    var cur = myRec().badge || "";
+    var html = '<div class="setbox" id="ynbadge"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
+      '<p class="n">' + T("اختار الشارة اللي تظهر جنب اسمك. تقدر تغيّرها في أي وقت.", "Pick the badge shown next to your name. You can change it any time.") + '</p>' +
+      '<div class="ynbgrid">';
+    (window.YNB ? YNB.list : []).forEach(function(b){
+      html += '<button type="button" class="ynbcell' + (b.id === cur ? ' on' : '') + '" data-badge="' + b.id + '" title="' + esc(b.ar) + '" onclick="YNCloud.setBadge(\'' + b.id + '\')">' + YNB.el(b.id, 30) + '</button>';
+    });
+    html += '</div>' +
+      '<p class="n" id="ynbadgecur" style="margin-top:8px">' + T("شارتك دلوقتي: ", "Current badge: ") +
+      (cur && window.YNB ? YNB.el(cur, 16) + ' ' + esc(YNB.label(cur)) : T("من غير شارة", "none")) + '</p>' +
+      '<div class="v-btns"><button class="v-btn gh" onclick="YNCloud.setBadge(\'\')">' + T("شيل الشارة", "Remove badge") + '</button></div>' +
+      '</div>';
+    return html;
+  }
+
+  function setBadge(id){
+    id = String(id || "");
+    if(id && !(window.YNB && YNB.has(id))) return;
+    var u = usersAll();
+    var rec = u[SESSION] || {};
+    rec.badge = id;
+    rec.badgeAt = Date.now();
+    u[SESSION] = rec;
+    saveUsers(u);
+    try{ paintAvatar(); }catch(e){}
+    var cur = document.getElementById("ynbadgecur");
+    if(cur) cur.innerHTML = T("شارتك دلوقتي: ", "Current badge: ") + (id && window.YNB ? YNB.el(id, 16) + ' ' + esc(YNB.label(id)) : T("من غير شارة", "none"));
+    var grid = document.querySelector("#ynbadge .ynbgrid");
+    if(grid){
+      Array.prototype.forEach.call(grid.querySelectorAll(".ynbcell"), function(c){
+        c.className = "ynbcell" + (c.getAttribute("data-badge") === id ? " on" : "");
+      });
+    }
+    pushNow("quiet");
+  }
+
+  function injectSettings(){
+    var box = document.getElementById("app");
+    if(!box || document.getElementById("yncloud")) return;
+    var first = box.querySelector(".setbox");
+    /* كارت الحساب القديم (اسم المستخدم) مالوش لازمة بعد جوجل */
+    if(first && uid && /اسم المستخدم/.test(first.textContent || "")) first.remove();
+    var h1 = box.querySelector("h1");
+    if(h1) h1.insertAdjacentHTML("afterend", cloudCard() + badgeCard());
+    else box.insertAdjacentHTML("afterbegin", cloudCard() + badgeCard());
+    box.insertAdjacentHTML("beforeend", contactCard());
+    paintStatus();
+  }
+
+  /* ---------- التهيئة ---------- */
+  function init(){
+    if(typeof firebase === "undefined" || !firebase.initializeApp){ return; }
+    if(!FBCFG.apiKey || FBCFG.apiKey.indexOf("__") === 0){ return; }
+    try{
+      app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FBCFG);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      try{
+        db.enablePersistence({ synchronizeTabs: true }).catch(function(){});
+      }catch(e){}
+      ready = true;
+    }catch(e){ return; }
+
+    auth.onAuthStateChanged(function(user){
+      if(!user){ uid = null; gEmail = ""; gName = ""; setStatus("off"); return; }
+      uid = user.uid;
+      gEmail = user.email || "";
+      gName = user.displayName || "";
+      if(SESSION !== "g_" + user.uid){ enterCloud(user); }
+      else { pushNow("quiet"); }
+    });
+    try{
+      auth.getRedirectResult().catch(function(){});
+    }catch(e){}
+
+    /* إعادة رسم صفحة الدخول عشان يظهر زرار جوجل */
+    if(!SESSION){
+      try{ authPage("login"); }catch(e){}
+    }
+    if(document.getElementById("yncloud")) paintStatus();
+    try{ paintAvatar(); }catch(e){}
+    setTimeout(function(){ try{ checkAdmin(); }catch(e){} }, 1500);
+
+    window.addEventListener("online", function(){ if(uid) scheduleSync(); });
+    window.addEventListener("offline", function(){ if(uid) setStatus("offline"); });
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "hidden" && uid) pushNow("quiet");
+    });
+    setInterval(function(){
+      if(!uid || !ready) return;
+      heartbeat();
+      if(snapKey(currentSnap()) !== lastSnap && !busy) pushNow("quiet");
+    }, 60000);
+    heartbeat();
+  }
+
+  /* ---------- الوجود (lastSeen) والحظر ---------- */
+  function lockAccount(){
+    if(document.getElementById("ynlock")) return;
+    var d = document.createElement("div");
+    d.id = "ynlock";
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0A2440;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:system-ui,Tahoma,sans-serif";
+    d.innerHTML = '<div style="font-size:44px">🚫</div>' +
+      '<h2 style="margin:0;font-size:22px">' + T("الحساب متوقف", "Account suspended") + '</h2>' +
+      '<p style="margin:0;opacity:.85;max-width:360px;line-height:1.8">' +
+      T("تم إيقاف حسابك من إدارة البرنامج. كلّم المسؤول لو في مشكلة.", "Your account was suspended by the app admin. Contact the admin if this is a mistake.") + '</p>';
+    document.body.appendChild(d);
+  }
+
+  function heartbeat(){
+    if(!ready || !uid || !auth || !auth.currentUser) return;
+    if(!navigator.onLine) return;
+    try{
+      db.collection("users").doc(uid).update({
+        lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+        doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
+      }).catch(function(err){
+        var c = (err && err.code) || "";
+        if(c.indexOf("permission-denied") >= 0) lockAccount();
+      });
+    }catch(e){}
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  function wrap(){
+    var _authPage = authPage;
+    authPage = function(mode){ _authPage(mode); injectAuth(); };
+
+    var _settings = settings;
+    settings = function(){ _settings.apply(null, arguments); injectSettings(); };
+
+    var _saveProg = saveProg;
+    saveProg = function(){ var r = _saveProg.apply(null, arguments); scheduleSync(); return r; };
+
+    var _saveUsers = saveUsers;
+    saveUsers = function(){ var r = _saveUsers.apply(null, arguments); scheduleSync(); return r; };
+
+    var _cfgSet = cfgSet;
+    cfgSet = function(){ var r = _cfgSet.apply(null, arguments); scheduleSync(); return r; };
+
+    var _todaySave = todaySave;
+    todaySave = function(){ var r = _todaySave.apply(null, arguments); scheduleSync(); return r; };
+
+    var _home = home;
+    home = function(){ var r = _home.apply(null, arguments); try{ paintAvatar(); }catch(e){} return r; };
+
+    if(typeof render === "function"){
+      var _render = render;
+      render = function(){ var r = _render.apply(null, arguments); try{ paintAvatar(); }catch(e){} return r; };
+    }
+
+    var _signOut = signOut;
+    signOut = function(){ cloudSignOut(); return _signOut.apply(null, arguments); };
+  }
+
+  window.YNCloud = {
+    signIn: signIn,
+    signOut: function(){
+      cloudSignOut();
+      if(typeof settings === "function" && SESSION){ settings(); }
+      else { try{ authPage("login"); }catch(e){} }
+    },
+    syncNow: function(){ pushNow(); },
+    setBadge: setBadge,
+    status: function(){ return { ready: ready, uid: uid, status: status, email: gEmail, lastSyncAt: lastSyncAt }; },
+    _merge: mergeData,
+    _snap: currentSnap
+  };
+
+  function boot(){
+    wrap();
+    var go = function(){ init(); };
+    if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+    else go();
+  }
+  boot();
+})();
+
+</script></body></html>
