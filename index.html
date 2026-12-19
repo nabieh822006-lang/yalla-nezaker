@@ -3502,6 +3502,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     return T("مش مسجل بجوجل", "Not signed in with Google");
   }
   function paintStatus(){
+    ensureBadgeCard();
     var el = document.getElementById("yncloudst");
     if(!el) return;
     var cls = status === "on" ? "on" : status === "syncing" ? "sync" : status === "err" ? "err" : "";
@@ -3806,6 +3807,15 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       });
     }
     pushNow("quiet");
+  }
+
+  function ensureBadgeCard(){
+    try{
+      if(!document.getElementById("yncloud")) return;
+      if(document.getElementById("ynbadge")) return;
+      if(!SESSION || SESSION === "guest") return;
+      document.getElementById("yncloud").insertAdjacentHTML("afterend", badgeCard());
+    }catch(e){}
   }
 
   function injectSettings(){
