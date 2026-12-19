@@ -226,7 +226,7 @@ function render(){
       (ROLE === "admin" ? '<div class="acts">' +
         '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
-        '<button class="btn gh" onclick="toggleVip(\'' + r.uid + '\',\'' + (r.vip ? '' : '1') + '\')">' + (r.vip ? 'شيل VIP' : 'VIP') + '</button>' +
+        '<select class="bdsel" onchange="setVip(\'' + r.uid + '\', this.value)">' + vipOptions(r.vip) + '</select>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
       '</div>' : '') +
@@ -293,11 +293,24 @@ function toggleBan(uid, ban){
   });
 }
 function vipBadge(tier){
-  var names = { gold: "ذهبي", silver: "فضي", diamond: "VIP ماسي" };
+  var names = { gold: "VIP ذهبي", diamond: "VIP ماسي", black: "VIP أسود", silver: "VIP فضي" };
   return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + (names[tier] || tier) + '</b></span>';
 }
-function toggleVip(uid, tier){
-  db.collection("users").doc(uid).update({ vip: !!tier }).then(load).catch(function(e){
+function vipLevel(v){
+  if(v === true) return "black";
+  return (v === "gold" || v === "diamond" || v === "black") ? v : "";
+}
+function vipOptions(cur){
+  var c = vipLevel(cur);
+  var out = '<option value=""' + (c ? "" : " selected") + '>بدون VIP</option>' +
+    '<option value="gold"' + (c === "gold" ? " selected" : "") + '>VIP ذهبي</option>' +
+    '<option value="diamond"' + (c === "diamond" ? " selected" : "") + '>VIP ماسي</option>' +
+    '<option value="black"' + (c === "black" ? " selected" : "") + '>VIP أسود</option>';
+  return out;
+}
+function setVip(uid, level){
+  level = (level === "gold" || level === "diamond" || level === "black") ? level : "";
+  db.collection("users").doc(uid).update({ vip: level }).then(load).catch(function(e){
     alert("مش قادر أغيّر الـVIP: " + (e && e.code || e));
   });
 }

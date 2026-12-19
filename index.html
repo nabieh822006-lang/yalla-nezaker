@@ -257,6 +257,24 @@ body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;paddi
 .v-nav a.on i{filter:none;opacity:1}
 
 .pwbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:2px 0 10px;border:1px solid var(--bd);background:#f3f4f6;color:var(--tx);border-radius:12px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}.pwbtn:active{background:#e5e7eb}.pwbtn[aria-pressed="true"]{background:#e0e7ff;border-color:#8fa2c9}
+.v-roomlibbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px}
+.v-roomlibhint{font-size:12.5px;opacity:.75}
+.v-roomlib{display:none;max-height:230px;overflow:auto;padding:8px 10px;border-top:1px solid rgba(255,255,255,.12)}
+.v-roomlib.on{display:block}
+.v-roomlibhead{font-size:12.5px;opacity:.8;margin-bottom:6px}
+.v-roomlibsub{margin-bottom:6px}
+.v-roomlibb{display:block;width:100%;text-align:start;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer}
+.v-roomlibu{margin:6px 0 0 10px}
+.v-roomlibun{margin-bottom:8px}
+.v-roomlibun b{display:block;font-size:12.5px;opacity:.85;margin:4px 0}
+.v-roomlibl{display:block;width:100%;text-align:start;padding:6px 9px;margin:3px 0;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.v-roomlibl:hover{background:rgba(255,255,255,.09)}
+.v-roomwrap.shrunken{height:190px;min-height:190px}
+.v-roomdoc{display:none;overflow:auto;padding:14px 16px;background:#fff;color:#14202e;border-radius:12px;margin:8px 10px 12px;max-height:62vh}
+.v-roomdoc.on{display:block}
+.v-roomdochead{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.8;margin-bottom:8px}
+.v-roomdocttl{font-size:20px;margin:6px 0 10px}
+.v-roomvidstrip{margin:0 0 10px}
 </style><style>
 /* v4: زر إنهاء الدرس السابق */
 .v-acts{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
@@ -1771,13 +1789,18 @@ var ROOM_HOST="meet.opensuse.org";
 var roomCur=null, roomPrevNav=null;
 function roomURL(room,name){
   var q="config.disableDeepLinking=true&config.prejoinConfig.enabled=false&config.prejoinPageEnabled=false"+
-        "&config.startWithAudioMuted=false&config.startWithVideoMuted=false&config.p2p.enabled=true"+
+        "&config.startWithAudioMuted=true&config.startWithVideoMuted=true&config.p2p.enabled=true"+
         "&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.SHOW_JITSI_WATERMARK=false"+
         "&interfaceConfig.DEFAULT_BACKGROUND=%2308203A";
   if(name) q+="&userInfo.displayName="+encodeURIComponent('"'+name+'"');
   return "https://"+ROOM_HOST+"/"+room+"?lang="+(LANG==="en"?"en":"ar")+"#"+q;
 }
 function roomLabel(room){
+  var mr=/^ynz-r-([a-z0-9]{3}-[a-z0-9]{3})$/.exec(room);
+  if(mr){
+    try{ var mm=JSON.parse(LS.get("yn_rl")||"{}"); if(mm[mr[1]]) return mm[mr[1]]; }catch(e){}
+    return T("غرفة ","Room ")+mr[1];
+  }
   var m=/^ynz-s(\d+)$/.exec(room);
   if(m){ var i=+m[1]; return S[i]?subTitle(S[i]):room; }
   m=/^ynz-m-([0-9]+(?:-[0-9]+)*)$/.exec(room);
@@ -1830,9 +1853,11 @@ function roomPicker(){
   A.innerHTML='<div class="v-back" onclick="home()">← '+T("الرئيسية","Home")+'</div>'+
     '<h1 class="v-h1">'+T("ذاكر مع الآخرين","Study with others")+'</h1>'+
     '<div class="v-crumb"><span>'+T("اختار مادة أو أكتر، وهتفتح غرفة واحدة ليهم","Pick one subject or more and one room opens for them")+'</span></div>'+
-    '<div class="v-roompage"><p class="v-roomnote">'+T("كل اختيار له غرفة ثابتة، فاللي يختاروا نفس المواد هيلاقوا بعض في نفس الغرفة.","Each choice has a fixed room, so students who pick the same subjects land in the same room.")+'</p>'+
+    '<div class="v-roompage"><p class="v-roomnote">'+T("الغرفة بتاخد كود عشوائي، وانت اللي تبعته لزمايلك عشان يدخلوا معاك.","Each choice has a fixed room, so students who pick the same subjects land in the same room.")+'</p>'+
     '<div class="v-roomgrid" id="v-roomsubs">'+g+'</div>'+
     '<div class="v-roompickbar"><button type="button" id="v-roomgo" class="v-roomjoin" onclick="roomGo()" disabled>'+esc(T("اختار مادة الأول","Pick a subject first"))+'</button></div>'+
+    '<div class="v-roomjoinby"><input id="v-roomcodein" class="v-roomin" type="text" maxlength="12" autocomplete="off" dir="ltr" placeholder="'+esc(T("عندك كود غرفة؟ اكتبه هنا","Have a room code? Type it here"))+'">'+
+    '<button type="button" class="v-roomalt" onclick="roomByCode()">'+esc(T("دخول بكود","Join with code"))+'</button></div>'+
     '</div>';
   window.scrollTo(0,0);
 }
@@ -1854,13 +1879,44 @@ function roomPickUpdate(){
           : c+" "+T("مادة","subjects");
   b.textContent = c===0 ? T("اختار مادة الأول","Pick a subject first") : T("ادخل الغرفة","Join the room")+" ("+cnt+")";
 }
+var RCH="abcdefghjkmnpqrstuvwxyz23456789";
+function randRoomCode(){
+  var s="";
+  for(var i=0;i<3;i++) s+=RCH.charAt(Math.floor(Math.random()*RCH.length));
+  s+="-";
+  for(var j=0;j<3;j++) s+=RCH.charAt(Math.floor(Math.random()*RCH.length));
+  return s;
+}
 function roomCodeFrom(sel){
   var a=sel.slice(0).sort(function(x,y){ return x-y; });
-  if(a.length===1) return "ynz-s"+a[0];
-  return "ynz-m-"+a.join("-");
+  var k="yn_rc_"+a.join("-"), c=LS.get(k);
+  if(!c || !/^[a-z0-9]{3}-[a-z0-9]{3}$/.test(c)){ c=randRoomCode(); LS.set(k,c); }
+  try{
+    var m=JSON.parse(LS.get("yn_rl")||"{}");
+    m[c]=a.map(function(i){ return subTitle(S[i]); }).join(" + ");
+    LS.set("yn_rl",JSON.stringify(m));
+  }catch(e){}
+  return "ynz-r-"+c;
+}
+function roomCodeOf(room){
+  var m=/^ynz-r-([a-z0-9]{3}-[a-z0-9]{3})$/.exec(room);
+  return m?m[1]:room;
+}
+function roomByCode(){
+  var el=document.getElementById("v-roomcodein");
+  var v=((el&&el.value)||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(!/^[a-z0-9]{6}$/.test(v)){ roomToast(T("الكود مش صح","That code is not valid")); return; }
+  var c=v.slice(0,3)+"-"+v.slice(3);
+  try{
+    var m=JSON.parse(LS.get("yn_rl")||"{}");
+    if(!m[c]){ m[c]=T("غرفة بكود","Room by code"); LS.set("yn_rl",JSON.stringify(m)); }
+  }catch(e){}
+  window.__roomHost=false;
+  openRoom("ynz-r-"+c);
 }
 function roomGo(){
   if(!roomPickSel.length) return;
+  window.__roomHost=true;
   openRoom(roomCodeFrom(roomPickSel));
 }
 function openRoom(room){
@@ -1873,7 +1929,7 @@ function openRoom(room){
     '<p class="v-roomnote">'+T("الكول شغّال جوّه البرنامج. اكتب اسمك اللي هيظهر لزمايلك، وبعدين ادخل الغرفة.","The call runs inside the app. Type the name your classmates will see, then join.")+'</p>'+
     '<input id="v-roomname" class="v-roomin" type="text" maxlength="24" autocomplete="nickname" placeholder="'+esc(T("اسمك","Your name"))+'" value="'+esc(nm)+'">'+
     '<button type="button" class="v-roomjoin" onclick="roomJoin()">'+T("ادخل الغرفة","Join the room")+'</button>'+
-    '<div class="v-roomcode">'+T("كود الغرفة:","Room code:")+' <bdi dir="ltr">'+esc(room)+'</bdi></div>'+
+    '<div class="v-roomcode">'+T("كود الغرفة:","Room code:")+' <bdi dir="ltr">'+esc(roomCodeOf(room))+'</bdi></div>'+
     '<div class="v-roomwarn">'+T("أي حد يعرف كود الغرفة يقدر يدخلها، فمتشاركهوش برّه الفصل.","Anyone who knows the room code can join it, so do not share it outside your class.")+'</div>'+
     '</div>'+
     '<div class="v-roomwrap" id="v-roomwrap"></div>'+
@@ -1897,7 +1953,72 @@ function roomJoin(){
   f.setAttribute("title",T("غرفة المذاكرة","Study room"));
   f.src=roomURL(roomCur.room,nm);
   w.appendChild(f);
+  roomLibInit(w);
   var tab=document.getElementById("v-roomtab"); if(tab) tab.href=roomURL(roomCur.room,nm);
+}
+/* ---------- مكتبة الدروس جوه الغرفة ---------- */
+function roomLibInit(w){
+  try{
+    if(document.getElementById("v-roomlibbar")) return;
+    var bar=document.createElement("div"); bar.id="v-roomlibbar"; bar.className="v-roomlibbar";
+    bar.innerHTML='<button type="button" class="v-roomalt" onclick="roomLibToggle()">📚 '+T("مكتبة الدروس","Lesson library")+'</button>'+
+      '<span class="v-roomlibhint">'+T("افتح درس من المكتبة عشان تذاكروه سوا","Open a lesson from the library to study it together")+'</span>';
+    w.parentNode.insertBefore(bar, w);
+    var lib=document.createElement("div"); lib.id="v-roomlib"; lib.className="v-roomlib";
+    lib.innerHTML=roomLibList();
+    w.parentNode.insertBefore(lib, w.nextSibling);
+  }catch(e){}
+}
+function roomLibList(){
+  var h='<div class="v-roomlibhead">'+T("اختار مادة ثم وحدة ثم درس","Pick a subject, then a unit, then a lesson")+'</div>';
+  for(var i=0;i<S.length;i++){
+    h+='<div class="v-roomlibsub"><button type="button" class="v-roomlibb" onclick="roomLibUnits('+i+')">'+esc(subTitle(S[i]))+'</button>'+
+       '<div class="v-roomlibu" id="v-roomlibu'+i+'"></div></div>';
+  }
+  return h;
+}
+function roomLibUnits(i){
+  var box=document.getElementById("v-roomlibu"+i); if(!box) return;
+  if(box.getAttribute("data-open")==="1"){ box.innerHTML=""; box.setAttribute("data-open","0"); return; }
+  var s=S[i], h="";
+  for(var j=0;j<s.u.length;j++){
+    h+='<div class="v-roomlibun"><b>'+esc(s.u[j].n)+'</b>';
+    for(var k=0;k<s.u[j].l.length;k++){
+      h+='<button type="button" class="v-roomlibl" onclick="roomLibOpen('+i+','+j+','+k+')">'+esc(s.u[j].l[k][0])+'</button>';
+    }
+    h+='</div>';
+  }
+  box.innerHTML=h; box.setAttribute("data-open","1");
+}
+function roomLibToggle(){
+  var lib=document.getElementById("v-roomlib");
+  if(!lib) return;
+  lib.className=(lib.className.indexOf("on")>=0)?"v-roomlib":"v-roomlib on";
+}
+function roomLibOpen(i,j,k){
+  var s=S[i], l=s.u[j].l[k], key=i+"-"+j+"-"+k, w=document.getElementById("v-roomwrap");
+  var doc=document.getElementById("v-roomdoc");
+  if(!doc){ doc=document.createElement("div"); doc.id="v-roomdoc"; doc.className="v-roomdoc"; w.parentNode.appendChild(doc); }
+  var host=!!window.__roomHost;
+  var vid=LV[key]?('<div class="v-roomvidstrip">'+
+      (host?('<button type="button" class="v-roomalt" onclick="playLesson(\''+key+'\')">▶ '+T("شغّل فيديو الدرس","Play lesson video")+'</button>')
+           :('<span class="v-roomlibhint">'+T("الفيديو بيفتحه صاحب الغرفة","The room host opens the video")+'</span>'))+
+      '</div>'):"";
+  var pg=(PG[key]||[]), pages="";
+  for(var n=0;n<pg.length;n++){ pages+='<img class="v-page" src="'+IM[pg[n]]+'" alt="'+T("صفحة","Page")+" "+(n+1)+'">'; }
+  doc.innerHTML='<div class="v-roomdochead"><b>'+esc(s.e)+' '+esc(subTitle(s))+'</b><span>·</span><span dir="auto">'+esc(s.u[j].n)+'</span>'+
+    '<button type="button" class="v-roomx" onclick="roomLibClose()" aria-label="'+esc(T("إغلاق","Close"))+'">✕</button></div>'+
+    vid+
+    '<h2 class="v-roomdocttl">'+esc(l[0])+'</h2>'+
+    '<div class="v-doc'+ar(s)+'">'+l[1]+(E[key]?("<hr>"+E[key]):"")+'</div>'+pages;
+  w.className="v-roomwrap shrunken";
+  doc.className="v-roomdoc on";
+  document.getElementById("v-roomlib").className="v-roomlib";
+  try{ doc.scrollTop=0; }catch(e){}
+}
+function roomLibClose(){
+  var doc=document.getElementById("v-roomdoc"); if(doc){ doc.className="v-roomdoc"; doc.innerHTML=""; }
+  var w=document.getElementById("v-roomwrap"); if(w) w.className="v-roomwrap";
 }
 function roomCopy(){
   if(!roomCur) return;
@@ -1924,7 +2045,7 @@ function closeRoom(){
 function roomFromURL(){
   try{
     var q=new URLSearchParams(location.search), r=q.get("room");
-    if(r&&/^ynz-[0-9sm-]+$/.test(r)) setTimeout(function(){ openRoom(r); },250);
+    if(r&&/^ynz-[0-9a-z-]+$/.test(r)) setTimeout(function(){ openRoom(r); },250);
   }catch(e){}
 }
 
@@ -3629,11 +3750,29 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     return '<span class="vipbadge ' + tier + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.4 19.8l1.3-6.3L2.9 9.2l6.4-.7z"/></svg><b>' + T(nm[0], nm[1]) + '</b></span>';
   }
 
+  /* درجة VIP: ذهبي < ماسي < أسود. true القديمة معناها أعلى درجة. */
+  var VIP_RANK = { gold: 1, diamond: 2, black: 3 };
+  var VIP_TOP  = { 1: "vip_gold", 2: "vip_diamond", 3: "vip_black" };
+  function vipRankOf(rec){
+    rec = rec || myRec();
+    var v = rec.vip;
+    if(v === true) return 3;
+    if(typeof v === "string" && VIP_RANK[v]) return VIP_RANK[v];
+    return 0;
+  }
+  function vipAllows(badgeId){
+    var r = window.YNB ? YNB.vipRank(badgeId) : 0;
+    return r > 0 && r <= vipRankOf();
+  }
   function chipBadgeId(rec){
     rec = rec || myRec();
     var b = rec.badge || "";
     if(!window.YNB) return "";
-    if(rec.vip) return YNB.isVip(b) ? b : "vip_black";
+    var lvl = vipRankOf(rec);
+    if(lvl){
+      if(YNB.isVip(b) && YNB.vipRank(b) <= lvl) return b;
+      return VIP_TOP[lvl];
+    }
     if(b) return b;
     return isAdmin() ? "star_black" : "";
   }
@@ -3763,9 +3902,9 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     var cur = chipBadgeId();
     var html = '<div class="setbox" id="ynbadge"><h3>' + T("شارتي جنب الاسم", "My name badge") + '</h3>' +
       '<p class="n">' + T("اختار الشارة اللي تظهر جنب اسمك. تقدر تغيّرها في أي وقت.", "Pick the badge shown next to your name. You can change it any time.") + '</p>';
-    var isVip = !!myRec().vip;
+    var vipLvl = vipRankOf();
     var groups = [];
-    if(isVip) groups.push(["vip", T("VIP", "VIP")]);
+    if(vipLvl) groups.push(["vip", T("VIP", "VIP")]);
     groups = groups.concat([
       ["legendary", T("أسطوري", "Legendary")],
       ["rare", T("نادر", "Rare")],
@@ -3773,6 +3912,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     ]);
     (window.YNB ? groups : []).forEach(function(g){
       var items = YNB.group(g[0]);
+      if(g[0] === "vip") items = items.filter(function(b){ return YNB.vipRank(b.id) <= vipLvl; });
       if(!items.length) return;
       html += '<div class="ynbgroup"><span class="ynbgtag ' + g[0] + '">' + g[1] + '</span><div class="ynbgrid">';
       items.forEach(function(b){
@@ -3791,6 +3931,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   function setBadge(id){
     id = String(id || "");
     if(id && !(window.YNB && YNB.has(id))) return;
+    if(id && YNB.isVip(id) && !vipAllows(id)) return;
     var u = usersAll();
     var rec = u[SESSION] || {};
     rec.badge = id;
