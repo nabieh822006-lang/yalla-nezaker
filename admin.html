@@ -138,7 +138,7 @@ function signIn(){
 }
 function signOut(){ auth.signOut(); }
 
-var OWNER_EMAIL = "yousefsayed1422011@gmail.com";
+var OWNER_EMAILS = ["yousefsayed1422011@gmail.com", "nabieh822006@gmail.com"];
 
 function boot(){
   firebase.initializeApp(FBCFG);
@@ -150,7 +150,7 @@ function boot(){
     document.getElementById("who").textContent = "بيتحقق من الصلاحية…";
     /* الصلاحية بتتأكد من السيرفر: الطالب مش قادر يقرأ المستند ده، فبيرجع permission-denied */
     var email = u.email || "";
-    var ownerEmail = (email || "").toLowerCase() === OWNER_EMAIL;
+    var ownerEmail = OWNER_EMAILS.indexOf((email || "").toLowerCase()) >= 0;
     (ownerEmail ? Promise.resolve("admin") : db.collection("config").doc("admin").get().then(function(snap){
       if(snap.exists) return "admin";
       return db.collection("supervisors").doc(email).get().then(function(s2){

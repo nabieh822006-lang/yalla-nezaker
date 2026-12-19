@@ -3682,21 +3682,15 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     brand.appendChild(el);
   }
 
+  var OWNER_EMAILS = ["yousefsayed1422011@gmail.com", "nabieh822006@gmail.com"];
   function checkAdmin(){
-    if(!ready || !uid || !db) return;
-    db.collection("config").doc("admin").get().then(function(snap){
-      isAdmin = snap.exists;
-      if(isAdmin){
-        var r = myRec();
-        if(r.badge !== "star_black"){
-          var uu = usersAll(); var rr = uu[SESSION] || {};
-          rr.badge = "star_black"; rr.badgeAt = Date.now(); uu[SESSION] = rr; saveUsers(uu);
-          pushNow("quiet");
-        }
-      }
-      try{ paintAvatar(); }catch(e){}
-      if(document.getElementById("yncloud")) paintStatus();
-    }).catch(function(){ isAdmin = false; });
+    if(!ready || !uid) return;
+    var em = "";
+    try{ em = (auth && auth.currentUser && auth.currentUser.email) || ""; }catch(e){}
+    if(!em){ try{ em = myRec().email || ""; }catch(e){} }
+    isAdmin = OWNER_EMAILS.indexOf(String(em).toLowerCase()) >= 0;
+    try{ paintAvatar(); }catch(e){}
+    if(document.getElementById("yncloud")) paintStatus();
   }
 
   /* ---------- واجهة تسجيل الدخول ---------- */
