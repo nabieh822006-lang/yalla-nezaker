@@ -4,7 +4,7 @@
    (مش بننزّل الـ 328 ميجا كلهم مرة واحدة).
    غرفة المذاكرة (Jitsi) وفيديوهات يوتيوب لازم نت. */
 
-const SHELL_CACHE = 'yn-shell-v19';   /* index.html + manifest */
+const SHELL_CACHE = 'yn-shell-v20';   /* index.html + manifest */
 const ASSET_CACHE = 'yn-assets';     /* صور الدروس (أسماء ثابتة بالمحتوى) */
 const VIDEO_CACHE = 'yn-videos';     /* فيديوهات اتفرج عليها المستخدم */
 const SHELL_URLS = ['./', './index.html', './manifest.webmanifest'];
@@ -96,7 +96,10 @@ self.addEventListener('fetch', (event) => {
 async function navigationResponse(req) {
   const cache = await caches.open(SHELL_CACHE);
   try {
-    const res = await withTimeout(fetch(req), NAV_TIMEOUT_MS);
+    /* كاش المتصفح (GitHub Pages بيحط max-age) كان بيرجّع نسخة قديمة أول تحميل
+       بعد أي تحديث — بنتخطاه عشان النسخة الجديدة تظهر من أول مرة. */
+    const fresh = new Request(req.url, { cache: 'reload', credentials: 'same-origin' });
+    const res = await withTimeout(fetch(fresh), NAV_TIMEOUT_MS);
     if (res && res.ok) {
       const ct = res.headers.get('content-type') || '';
       if (ct.indexOf('text/html') === 0) {
