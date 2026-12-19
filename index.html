@@ -3800,21 +3800,42 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
     var provider = (which === "facebook") ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
     if(which === "facebook") provider.setCustomParameters({ display: "popup" });
     else provider.setCustomParameters({ prompt: "select_account" });
-    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-    if(standalone){
-      auth.signInWithRedirect(provider).catch(function(){ setStatus("err"); });
-      return;
-    }
-    auth.signInWithPopup(provider).catch(function(err){
-      var c = (err && err.code) || "";
-      if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
-      /* أي مشكلة في النافذة المنبثقة: نكمل بالتحويل المباشر */
+    lastAuthErr = "";
+    /* بنجرّب النافذة المنبثقة الأول حتى لو التطبيق متثبت (standalone):
+       التحويل الكامل على أندرويد بيتكسر مع تخزين الطرف التالت في كروم
+       (الصفحة بترجع من جوجل من غير جلسة، فبتفضل واقفة على تسجيل الدخول). */
+    auth.signInWithPopup(provider).then(function(){
+      lastAuthErr = "";
+    }).catch(function(err){
+      var c = (err && err.code) || String(err);
+      if(c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request"){ return; }
+      lastAuthErr = c;
+      try{ sessionStorage.setItem("yn_auth_redirect", "1"); }catch(e){}
       auth.signInWithRedirect(provider).catch(function(e2){
+        lastAuthErr = ((e2 && e2.code) || c);
         setStatus("err");
-        alert(T("مش عارف أفتح تسجيل دخول جوجل. جرّب تاني.", "Could not open Google sign-in. Try again.") + "\n" + ((e2 && e2.code) || c));
+        paintAuthErr();
       });
     });
   }
+  var lastAuthErr = "";
+  function paintAuthErr(){
+    try{
+      var el = document.getElementById("ynautherr");
+      if(!el){
+        var box = document.querySelector(".auth");
+        if(!box) return;
+        el = document.createElement("p");
+        el.id = "ynautherr";
+        el.style.cssText = "font-size:12.5px;color:#b91c1c;margin-top:10px;font-weight:700;direction:ltr";
+        box.appendChild(el);
+      }
+      el.textContent = lastAuthErr ? ("auth error: " + lastAuthErr) : "";
+      if(!lastAuthErr && el.parentNode) el.parentNode.removeChild(el);
+    }catch(e){}
+  }
+  function authRetry(){ try{ signIn("google"); }catch(e){} }
+
   function cloudSignOut(){
     sc(K_G, null);
     try{ LS.del(K_G); }catch(e){}
@@ -4103,7 +4124,22 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       else { pushNow("quiet"); }
     });
     try{
-      auth.getRedirectResult().catch(function(){});
+      auth.getRedirectResult().then(function(res){
+        var tried = false;
+        try{ tried = sessionStorage.getItem("yn_auth_redirect") === "1"; }catch(e){}
+        if(!res || !res.user){
+          if(tried){
+            lastAuthErr = "redirect-returned-empty";
+            setTimeout(function(){ paintAuthErr(); }, 1200);
+          }
+        }else{
+          try{ sessionStorage.removeItem("yn_auth_redirect"); }catch(e){}
+          lastAuthErr = "";
+        }
+      }).catch(function(err){
+        lastAuthErr = (err && err.code) || "redirect-failed";
+        setTimeout(function(){ paintAuthErr(); }, 1200);
+      });
     }catch(e){}
 
     /* إعادة رسم صفحة الدخول عشان يظهر زرار جوجل */
