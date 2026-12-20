@@ -778,9 +778,7 @@
     d.id = "ynlock";
     d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0A2440;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:system-ui,Tahoma,sans-serif";
     d.innerHTML = '<div style="font-size:44px">🚫</div>' +
-      '<h2 style="margin:0;font-size:22px">' + T("الحساب متوقف", "Account suspended") + '</h2>' +
-      '<p style="margin:0;opacity:.85;max-width:360px;line-height:1.8">' +
-      T("تم إيقاف حسابك من إدارة البرنامج. كلّم المسؤول لو في مشكلة.", "Your account was suspended by the app admin. Contact the admin if this is a mistake.") + '</p>';
+      '<h2 style="margin:0;font-size:22px">' + T("حسابك محظور", "Your account is blocked") + '</h2>';
     document.body.appendChild(d);
   }
 
