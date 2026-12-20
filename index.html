@@ -5982,5 +5982,94 @@ div:has(> select[onchange*="setTheme"]){display:none!important}
   try{ new MutationObserver(hideUI).observe(document.body, { childList: true, subtree: true }); }catch(e){}
 })();
 
+/* v37 — تذكير المذاكرة: إشعار من النظام عبر Service Worker (بيشتغل على أندرويد) + زرار تجربة */
+(function(){
+  function icon(){ try{ return window.YN_ICON || 'assets/i1ebc383d424a.png'; }catch(e){ return 'assets/i1ebc383d424a.png'; } }
+
+  function show(title, opts){
+    return new Promise(function(res){
+      try{
+        if(navigator.serviceWorker && navigator.serviceWorker.ready){
+          navigator.serviceWorker.ready.then(function(reg){
+            if(reg && reg.showNotification){
+              reg.showNotification(title, opts).then(function(){ res(true); }).catch(function(){ res(fallback(title, opts)); });
+            } else res(fallback(title, opts));
+          }).catch(function(){ res(fallback(title, opts)); });
+          return;
+        }
+      }catch(e){}
+      res(fallback(title, opts));
+    });
+  }
+
+  function fallback(title, opts){
+    try{
+      var n = new Notification(title, opts);
+      n.onclick = function(){ try{ window.focus(); }catch(e){} try{ n.close(); }catch(e){} };
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* fireReminder الأصلي بيستخدم new Notification — أندرويد بيرفضها. بنستخدم الـSW الأول. */
+  var origFire = window.fireReminder;
+  window.fireReminder = function(){
+    var r = null;
+    try{ r = remindDue(); }catch(e){ return false; }
+    if(!r) return false;
+    var perm = 'granted';
+    try{ perm = notifPerm(); }catch(e){}
+    if(perm !== 'granted') return false;
+    var t = r.t;
+    var body = t ? ('فاضل: ' + t.s.ar + ' — ' + t.l[0]) : 'كل الدروس خلصت، افتح البرنامج وذاكر شوية';
+    var data = t ? { i: t.q[0], j: t.q[1], k: t.q[2] } : {};
+    show('⏰ وقت المذاكرة — يلا نذاكر', {
+      body: body, tag: 'yn-reminder', renotify: true, lang: 'ar', dir: 'rtl',
+      icon: icon(), badge: icon(), data: data
+    }).then(function(ok){
+      if(ok){ try{ LS.set('yn_notified', r.d); }catch(e){} }
+      else if(typeof origFire === 'function'){ try{ origFire(); }catch(e){} }
+    });
+    return true;
+  };
+
+  /* زرار «جرّب الإشعار» في صندوق التذكير بالإعدادات */
+  function addTest(){
+    try{
+      var box = document.getElementById('rembox');
+      if(!box || box.querySelector('.yn-remtest')) return;
+      var b = document.createElement('button');
+      b.className = 'yn-remtest v-btn gh';
+      b.type = 'button';
+      b.style.marginTop = '10px';
+      b.textContent = 'جرّب الإشعار دلوقتي';
+      b.onclick = function(){
+        b.disabled = true;
+        b.textContent = 'بنجرّب…';
+        var ask = (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+          ? Promise.resolve('granted')
+          : (typeof Notification !== 'undefined' && Notification.requestPermission)
+            ? Notification.requestPermission() : Promise.resolve('unsupported');
+        ask.then(function(perm){
+          if(perm !== 'granted'){
+            b.textContent = 'الإشعارات مقفولة من إعدادات الجهاز';
+            b.disabled = false;
+            return;
+          }
+          show('⏰ كده الإشعار بيشتغل — يلا نذاكر', {
+            body: 'ده شكله بالظبط لما يحين وقت المذاكرة.',
+            tag: 'yn-rem-test', lang: 'ar', dir: 'rtl', icon: icon(), badge: icon()
+          }).then(function(ok){
+            b.textContent = ok ? 'اتبعته ✅ جرّبه تاني' : 'مش قادر يبعت إشعار على الجهاز ده';
+            b.disabled = false;
+          });
+        }).catch(function(){ b.disabled = false; b.textContent = 'جرّب الإشعار دلوقتي'; });
+      };
+      box.appendChild(b);
+    }catch(e){}
+  }
+  addTest();
+  try{ new MutationObserver(addTest).observe(document.body, { childList: true, subtree: true }); }catch(e){}
+})();
+
 </script>
 </body></html>
