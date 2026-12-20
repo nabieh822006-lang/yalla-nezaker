@@ -423,7 +423,8 @@
       '<h1>' + T("تسجيل الدخول", "Sign in") + '</h1>' +
       '<p class="n">' + note + '</p>' + btn +
 
-      '<p class="n" style="margin-top:18px;font-size:12.5px">' + T("بنستخدم حساب جوجل للدخول بس، ومش بنبعت إيميلات ولا منشورات.", "Google is only used to sign in. No emails or posts.") + '</p>' +
+      '<p class="n" style="margin-top:12px;font-size:13px">' + T("أول مرة تدخل، صاحب البرنامج بيوافق على حسابك قبل ما البرنامج يفتح.", "The first time you sign in, the app owner approves your account before the app opens.") + '</p>' +
+      '<p class="n" style="margin-top:12px;font-size:12.5px">' + T("بنستخدم حساب جوجل للدخول بس، ومش بنبعت إيميلات ولا منشورات.", "Google is only used to sign in. No emails or posts.") + '</p>' +
       '</div>';
   }
 
