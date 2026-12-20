@@ -46,6 +46,7 @@ header small{opacity:.8}
 .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e6ebf2;color:var(--brand)}
 .pill.on{background:#dcfce7;color:var(--ok)}
 .pill.ban{background:#fee2e2;color:var(--no)}
+.pill.wait{background:#fef3c7;color:var(--warn)}
 .msg{color:var(--mu);text-align:center;padding:18px}
 .err{color:var(--no)}
 .ynb{display:inline-block;vertical-align:middle;line-height:0;flex:0 0 auto}
@@ -82,6 +83,7 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
       <div class="stat"><b id="nOnline">0</b><small>فاتحين دلوقتي (آخر ٥ دقايق)</small></div>
       <div class="stat"><b id="nToday">0</b><small>دخلوا النهاردة</small></div>
       <div class="stat"><b id="nBanned">0</b><small>محظورين</small></div>
+      <div class="stat"><b id="nPending">0</b><small>مستنيين موافقة</small></div>
     </div>
     <div class="card" id="supCard" style="display:none">
       <h3 style="margin:0 0 6px;font-size:17px">المشرفين (مدرسين)</h3>
@@ -91,6 +93,11 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
         <button class="btn" onclick="addSupervisor()">إضافة مشرف</button>
       </div>
       <div id="supList" class="msg">—</div>
+    </div>
+    <div class="card" id="reqCard">
+      <h3 style="margin:0 0 6px;font-size:17px">طلبات الدخول</h3>
+      <p class="msg" style="text-align:start;padding:0 0 8px">الطلبة الجداد اللي مستنيين موافقتك. لحد ما توافق، البرنامج مش بيفتح لهم.</p>
+      <div id="reqList" class="msg">—</div>
     </div>
     <div class="card">
       <input type="search" id="q" placeholder="دوّر بالاسم…" oninput="render()">
@@ -200,7 +207,9 @@ function load(){
         done: (d.doneCount != null) ? d.doneCount : (Array.isArray(d.done) ? d.done.length : 0),
         banned: d.banned === true,
         vip: d.vip || "",
-        badge: d.badge || ""
+        badge: d.badge || "",
+        email: d.email || "",
+        status: d.status || ""
       });
     });
     rows.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
@@ -209,7 +218,9 @@ function load(){
     var startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
     document.getElementById("nToday").textContent = rows.filter(function(r){ return r.lastSeen >= startOfDay.getTime(); }).length;
     document.getElementById("nBanned").textContent = rows.filter(function(r){ return r.banned; }).length;
+    document.getElementById("nPending").textContent = rows.filter(function(r){ return r.status === "pending"; }).length;
     render();
+    renderRequests();
   }).catch(function(e){
     document.getElementById("list").innerHTML = '<span class="err">مش قادر أقرأ البيانات: ' + esc(e && e.code || e) + '</span>';
   });
@@ -228,14 +239,53 @@ function render(){
       '<div class="who"><b>' + esc(r.name) +
         (r.badge && window.YNB ? ' ' + YNB.el(r.badge, 16) : '') + (r.vip ? ' ' + vipBadge(r.vip) : '') + '</b>' +
         '<small>سجل: ' + fmt(r.created) + ' · آخر ظهور: ' + fmt(r.lastSeen) + ' · دروس: ' + r.done + '</small></div>' +
-      '<span class="pill ' + (r.banned ? 'ban' : (isOnline(r.lastSeen) ? 'on' : '')) + '">' + (r.banned ? 'محظور' : (isOnline(r.lastSeen) ? 'متصل' : 'مش متصل')) + '</span>' +
+      '<span class="pill ' + (r.banned ? 'ban' : (r.status === "pending" ? 'wait' : (r.status === "rejected" ? 'ban' : (isOnline(r.lastSeen) ? 'on' : '')))) + '">' + (r.banned ? 'محظور' : stText(r.status)) + '</span>' +
       (ROLE === "admin" ? '<div class="acts">' +
         '<select class="bdsel" onchange="setBadge(\'' + r.uid + '\', this.value)">' + badgeOptions(r.badge, vipLevel(r.vip)) + '</select>' +
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
         '<select class="bdsel" onchange="setVip(\'' + r.uid + '\', this.value)">' + vipOptions(r.vip) + '</select>' +
+        '<select class="bdsel" onchange="setStatus(\'' + r.uid + '\', this.value)">' + statusOptions(r.status) + '</select>' +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
       '</div>' : '') +
+    '</div>';
+  }).join("");
+}
+
+function stText(st){
+  if(st === "pending") return "مستني موافقة";
+  if(st === "rejected") return "مرفوض";
+  return "مقبول";
+}
+function statusOptions(cur){
+  var c = cur || "approved";
+  return [["approved","مقبول"],["pending","مستني موافقة"],["rejected","مرفوض"]].map(function(o){
+    return '<option value="' + o[0] + '"' + (o[0] === c ? " selected" : "") + '>' + o[1] + '</option>';
+  }).join("");
+}
+function setStatus(uid, st){
+  if(st === "rejected" && !confirm("متأكد إنك عايز ترفض الطلب ده؟")){ load(); return; }
+  db.collection("users").doc(uid).update({ status: st, statusAt: Date.now() }).then(load).catch(function(e){
+    alert("مش قادر أغيّر الحالة: " + (e && e.code || e));
+  });
+}
+function renderRequests(){
+  var box = document.getElementById("reqList");
+  if(!box) return;
+  var pend = rows.filter(function(r){ return r.status === "pending"; });
+  if(!pend.length){ box.className = "msg"; box.textContent = "مفيش طلبات مستنية دلوقتي."; return; }
+  box.className = "";
+  box.innerHTML = pend.map(function(r){
+    var av = r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer">' : esc((r.name || "ط").charAt(0));
+    return '<div class="row">' +
+      '<div class="av">' + av + '</div>' +
+      '<div class="who"><b>' + esc(r.name) + '</b>' +
+        '<small dir="ltr" style="text-align:start">' + esc(r.email || "—") + '</small>' +
+        '<small>طلب الدخول: ' + fmt(r.created) + '</small></div>' +
+      '<div class="acts">' +
+        '<button class="btn ok" onclick="setStatus(\'' + r.uid + '\',\'approved\')">موافقة</button>' +
+        '<button class="btn no" onclick="setStatus(\'' + r.uid + '\',\'rejected\')">رفض</button>' +
+      '</div>' +
     '</div>';
   }).join("");
 }

@@ -15,6 +15,7 @@
   var status = "off";            /* off | syncing | on | offline | err */
   var lastSyncAt = 0, pushTimer = null, busy = false, lastSnap = "";
   var isAdmin = false;
+  var approval = "unknown", gateUnsub = null;   /* unknown | pending | rejected | approved */
 
   function T(a, e){ return (typeof LANG !== "undefined" && LANG === "en") ? (e || a) : a; }
   function gc(k, d){ try{ var v = LS.get(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -47,6 +48,7 @@
       provider: localUser().provider || "",
       createdAt: localUser().createdAt || 0,
       vip: localUser().vip || "",
+      status: localUser().status || "",
       badge: localUser().badge || "",
       badgeAt: localUser().badgeAt || 0,
       doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
@@ -87,6 +89,8 @@
     out.createdAt = cs.length ? Math.min.apply(null, cs) : Date.now();
     out.banned = (b.banned === true) || (a.banned === true);
     out.vip = (b.vip !== undefined && b.vip !== null && b.vip !== "") ? b.vip : (a.vip || "");
+    /* حالة الموافقة: السيرفر هو اللي يحددها */
+    out.status = b.status || a.status || "";
     /* الشارة: الطالب بيختارها والأدمن يقدر يغيّرها — الأحدث زمنًا هو اللي يكسب */
     var ba = a.badgeAt || 0, bb = b.badgeAt || 0;
     if(bb >= ba){ out.badge = b.badge || ""; out.badgeAt = bb || ba; }
@@ -111,6 +115,7 @@
       else if((d.vip === "black" || d.vip === true) && !rec.vipSince){ rec.vipSince = Date.now(); try{ pushNow("quiet"); }catch(e){} }
       if(d.badge !== undefined){ rec.badge = d.badge || ""; }
       if(d.badgeAt) rec.badgeAt = d.badgeAt;
+      if(d.status !== undefined) rec.status = d.status || "";
       u[SESSION] = rec;
       saveUsers(u);
       loadProg(SESSION);
@@ -152,6 +157,7 @@
 
   function pushNow(immediate){
     if(!ready || !uid || !auth.currentUser || busy) return;
+    if(approval !== "approved") return;
     if(!navigator.onLine){ setStatus("offline"); return; }
     busy = true;
     var mine = currentSnap();
@@ -221,9 +227,8 @@
     var merged = mergeData(mine, {});
     applyData(merged);
     setStatus("syncing");
-    try{ home(); }catch(e){ if(window.console) console.error("YN home failed: " + (e && e.message)); }
     checkAdmin();
-    pushNow("quiet");
+    startGate(user);
   }
 
   function signIn(which){
@@ -294,6 +299,10 @@
   function authRetry(){ try{ signIn("google"); }catch(e){} }
 
   function cloudSignOut(){
+    approval = "unknown";
+    if(gateUnsub){ try{ gateUnsub(); }catch(e){} gateUnsub = null; }
+    var g = document.getElementById("yngate");
+    if(g && g.parentNode) g.parentNode.removeChild(g);
     sc(K_G, null);
     try{ LS.del(K_G); }catch(e){}
     uid = null; gEmail = ""; gName = "";
@@ -560,6 +569,92 @@
   }
 
   /* ---------- التهيئة ---------- */
+  /* ---------- موافقة صاحب البرنامج على الدخول ---------- */
+  function gateScreenHTML(kind){
+    if(kind === "rejected"){
+      return '<div style="font-size:46px;line-height:1">🚫</div>' +
+        '<h2 style="margin:0;font-size:22px">' + T("طلب الدخول اترفض","Your request was declined") + '</h2>' +
+        '<p style="margin:0;opacity:.85;max-width:380px;line-height:1.9">' +
+        T("مقدرناش نوافق على حسابك. لو في مشكلة أو حابب تسأل، كلّم صاحب البرنامج على واتساب.",
+          "We could not approve your account. If this is a mistake, contact the app owner on WhatsApp.") + '</p>' +
+        '<a href="https://wa.me/201065072820" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#25D366;color:#06281a;font-weight:800;text-decoration:none">' +
+        T("كلّم صاحب البرنامج على واتساب","Contact the owner on WhatsApp") + '</a>' +
+        '<button type="button" onclick="YNCloud.signOut()" style="padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:14px;cursor:pointer">' +
+        T("تسجيل الخروج","Sign out") + '</button>';
+    }
+    return '<div style="font-size:46px;line-height:1">⏳</div>' +
+      '<h2 style="margin:0;font-size:22px">' + T("حسابك مستني موافقة صاحب البرنامج","Waiting for the owner to approve your account") + '</h2>' +
+      '<p style="margin:0;opacity:.85;max-width:390px;line-height:1.9">' +
+      T("حسابك اتسجل، وباقي موافقة صاحب البرنامج. أول ما يوافق، البرنامج هيفتح لوحده — مش محتاج تعمل حاجة.",
+        "Your account is registered and waiting for the owner to approve it. As soon as it is approved the app opens by itself.") + '</p>' +
+      (gEmail ? '<p style="margin:0;font-size:13px;opacity:.65" dir="ltr">' + esc(gEmail) + '</p>' : '') +
+      '<button type="button" onclick="YNCloud.signOut()" style="padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:14px;cursor:pointer">' +
+      T("تسجيل الخروج","Sign out") + '</button>';
+  }
+  function paintGate(){
+    try{
+      var el = document.getElementById("yngate");
+      if(approval === "approved" || approval === "unknown"){
+        if(el && el.parentNode) el.parentNode.removeChild(el);
+        return;
+      }
+      if(!el){
+        el = document.createElement("div");
+        el.id = "yngate";
+        el.style.cssText = "position:fixed;inset:0;z-index:99998;background:#0A2440;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:system-ui,Tahoma,sans-serif";
+        document.body.appendChild(el);
+      }
+      if(el.getAttribute("data-kind") !== approval){
+        el.setAttribute("data-kind", approval);
+        el.innerHTML = gateScreenHTML(approval);
+      }
+    }catch(e){}
+  }
+  function openApp(){
+    try{ home(); }catch(e){ if(window.console) console.error("YN home failed: " + (e && e.message)); }
+    checkAdmin();
+    pushNow("quiet");
+  }
+  function watchGate(ref){
+    if(gateUnsub) return;
+    try{
+      gateUnsub = ref.onSnapshot(function(snap){
+        var st = snap.exists ? ((snap.data() || {}).status || "approved") : "pending";
+        if(st === approval) return;
+        approval = st;
+        if(approval === "approved"){
+          if(gateUnsub){ try{ gateUnsub(); }catch(e){} gateUnsub = null; }
+          paintGate(); openApp();
+        } else { paintGate(); }
+      }, function(){});
+    }catch(e){}
+  }
+  function startGate(user){
+    approval = "unknown";
+    if(isAdmin){ approval = "approved"; openApp(); return; }
+    var ref = docRef();
+    var prov = "";
+    try{ prov = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || ""; }catch(e){}
+    ref.get().then(function(snap){
+      if(!snap.exists){
+        return ref.set({
+          v: 1, name: gName || "", email: gEmail || "", photo: user.photoURL || "",
+          provider: prov, createdAt: now(), status: "pending", banned: false, vip: "", badge: "",
+          _srv: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function(){ return { status: "pending" }; });
+      }
+      var d = snap.data() || {};
+      return { status: d.status || "approved" };
+    }).then(function(res){
+      approval = res.status;
+      if(approval === "approved"){ openApp(); }
+      else { paintGate(); watchGate(ref); }
+    }).catch(function(){
+      /* لو مقدرناش نقرأ (نت واقف) نفتح البرنامج بالبيانات المحلية بدل ما نقفله */
+      approval = "approved"; openApp();
+    });
+  }
+
   function init(){
     if(typeof firebase === "undefined" || !firebase.initializeApp){ return; }
     if(!FBCFG.apiKey || FBCFG.apiKey.indexOf("__") === 0){ return; }
@@ -579,7 +674,7 @@
       gEmail = user.email || "";
       gName = user.displayName || "";
       if(SESSION !== "g_" + user.uid){ enterCloud(user); }
-      else { pushNow("quiet"); }
+      else { checkAdmin(); startGate(user); }
     });
     try{
       auth.getRedirectResult().then(function(res){
@@ -607,7 +702,7 @@
     if(document.getElementById("yncloud")) paintStatus();
     try{ paintAvatar(); }catch(e){}
     /* الكروت بتتحقن تاني لو الصفحة اترسمت قبل ما الجلسة تتحمّل */
-    setInterval(function(){ try{ stripCards(); injectSettings(); paintStatus(); paintAvatar(); }catch(e){} }, 1200);
+    setInterval(function(){ try{ stripCards(); injectSettings(); paintStatus(); paintAvatar(); paintGate(); }catch(e){} }, 1200);
     setTimeout(function(){ try{ checkAdmin(); }catch(e){} }, 1500);
 
     window.addEventListener("online", function(){ if(uid) scheduleSync(); });
@@ -638,6 +733,7 @@
 
   function heartbeat(){
     if(!ready || !uid || !auth || !auth.currentUser) return;
+    if(approval !== "approved") return;
     if(!navigator.onLine) return;
     try{
       db.collection("users").doc(uid).update({
@@ -691,6 +787,8 @@
     },
     syncNow: function(){ pushNow(); },
     setBadge: setBadge,
+    _gatePreview: function(kind){ approval = kind; paintGate(); },
+    _gateState: function(){ return approval; },
     status: function(){ return { ready: ready, uid: uid, status: status, email: gEmail, lastSyncAt: lastSyncAt }; },
     _merge: mergeData,
     _snap: currentSnap
