@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>try{document.documentElement.setAttribute("data-theme","light");document.documentElement.style.colorScheme="light";}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yalla Nezaker – Go to Learn</title><link rel="icon" type="image/png" href="assets/i65c8923e2f3b.png">
 <meta name="theme-color" content="#08203A">
@@ -4818,6 +4818,10 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
   .yn-head .yn-user{max-width:240px}
   .yn-head .yn-user .un b{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 }
+/* v36 — لايت مود إجباري */
+:root{color-scheme:light}
+select[onchange*="setTheme"]{display:none!important}
+div:has(> select[onchange*="setTheme"]){display:none!important}
 
 </style>
 <script id="v31js">
@@ -5946,6 +5950,36 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
       return origPick.apply(this, arguments);
     };
   }
+})();
+
+/* v36 — البرنامج فاتح دايمًا: يتجاهل prefers-color-scheme وأي ثيم محفوظ */
+(function(){
+  var H = document.documentElement;
+  function lock(){
+    try{
+      if(H.getAttribute('data-theme') !== 'light') H.setAttribute('data-theme','light');
+      if(H.style.colorScheme !== 'light') H.style.colorScheme = 'light';
+    }catch(e){}
+  }
+  lock();
+  try{ new MutationObserver(lock).observe(H, { attributes: true, attributeFilter: ['data-theme','style','class'] }); }catch(e){}
+  try{
+    Object.defineProperty(window, 'setTheme', {
+      configurable: true, writable: true,
+      value: function(){ try{ localStorage.setItem('yn_theme','light'); }catch(e){} lock(); }
+    });
+  }catch(e){ window.setTheme = function(){ try{ localStorage.setItem('yn_theme','light'); }catch(e){} lock(); }; }
+  function hideUI(){
+    try{
+      var s = document.querySelectorAll('select[onchange*="setTheme"]');
+      for(var i=0;i<s.length;i++){
+        var row = s[i].closest('div');
+        if(row) row.style.display = 'none';
+      }
+    }catch(e){}
+  }
+  hideUI();
+  try{ new MutationObserver(hideUI).observe(document.body, { childList: true, subtree: true }); }catch(e){}
 })();
 
 </script>
