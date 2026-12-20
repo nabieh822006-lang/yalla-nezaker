@@ -88,6 +88,20 @@ service cloud.firestore {
     /* ---------- ترتيب الطلبة الأسبوعي (v31) ----------
        كل طالب بيكتب مستنده هو بس، وفيه اسمه وعدد دروس الأسبوع.
        أي طالب مسجّل يقدر يقرا القايمة عشان يشوف ترتيبه. مفيش إيميلات ولا بيانات تانية. */
+    match /stats/{doc} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
+        && request.resource.data.n == 1
+        && request.resource.data.w is int
+        && request.resource.data.w >= 0 && request.resource.data.w <= 1;
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.w is int
+        && (request.resource.data.w == resource.data.w || request.resource.data.w == resource.data.w + 1);
+    }
+
     match /board/{uid} {
       allow read: if signedIn();
       allow create, update: if isOwner(uid)
