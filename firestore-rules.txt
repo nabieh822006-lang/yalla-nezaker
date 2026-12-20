@@ -93,13 +93,14 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
         && request.resource.data.n == 1
-        && request.resource.data.w is int
-        && request.resource.data.w >= 0 && request.resource.data.w <= 1;
+        && request.resource.data.get('w', 0) is int
+        && request.resource.data.get('w', 0) >= 0 && request.resource.data.get('w', 0) <= 1;
       allow update: if signedIn()
         && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
         && request.resource.data.n == resource.data.n + 1
-        && request.resource.data.w is int
-        && (request.resource.data.w == resource.data.w || request.resource.data.w == resource.data.w + 1);
+        && request.resource.data.get('w', 0) is int
+        && request.resource.data.get('w', 0) >= resource.data.get('w', 0)
+        && request.resource.data.get('w', 0) <= resource.data.get('w', 0) + 1;
     }
 
     match /board/{uid} {
