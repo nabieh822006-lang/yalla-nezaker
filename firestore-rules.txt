@@ -40,12 +40,20 @@ service cloud.firestore {
       return [
         'v','name','photo','provider','email','done','doneCount','scores','plan','rem','today','timer',
         'last','lang','theme','lastSeen','createdAt','updatedAt','_srv','badge','badgeAt',
-        'banned','vip','vipSince','status'
+        'banned','vip','vipSince','status','lastApply'
       ];
     }
     /* الحسابات القديمة اللي اتسجلت قبل نظام الموافقة مالهاش status — بتتحسب مقبولة */
     function statusOf(d) {
       return d.get('status', 'approved');
+    }
+    /* الطالب يكتب في مستنده وهو مقبول، أو يقدّم تاني بعد رفض (مرة كل 24 ساعة) */
+    function reapplyOk(old, neu) {
+      return statusOf(old) == 'rejected'
+        && statusOf(neu) == 'pending'
+        && neu.diff(old).affectedKeys().hasOnly(['status', 'lastApply'])
+        && neu.lastApply is number
+        && neu.lastApply >= old.get('lastApply', 0) + 86400000;
     }
 
     match /users/{uid} {
@@ -61,7 +69,7 @@ service cloud.firestore {
         && !vipBadge(request.resource.data.get('badge', ''))
       );
 
-      allow update: if isAdmin() || (
+      allow update: if isAdmin() || reapplyOk(resource.data, request.resource.data) || (
         isOwner(uid)
         && statusOf(resource.data) == 'approved'
         && statusOf(request.resource.data) == statusOf(resource.data)

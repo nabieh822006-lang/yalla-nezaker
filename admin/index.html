@@ -209,7 +209,8 @@ function load(){
         vip: d.vip || "",
         badge: d.badge || "",
         email: d.email || "",
-        status: d.status || ""
+        status: d.status || "",
+        applied: toMs(d.lastApply || d.createdAt)
       });
     });
     rows.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
@@ -281,7 +282,7 @@ function renderRequests(){
       '<div class="av">' + av + '</div>' +
       '<div class="who"><b>' + esc(r.name) + '</b>' +
         '<small dir="ltr" style="text-align:start">' + esc(r.email || "—") + '</small>' +
-        '<small>طلب الدخول: ' + fmt(r.created) + '</small></div>' +
+        '<small>طلب الدخول: ' + fmt(r.applied || r.created) + '</small></div>' +
       '<div class="acts">' +
         '<button class="btn ok" onclick="setStatus(\'' + r.uid + '\',\'approved\')">موافقة</button>' +
         '<button class="btn no" onclick="setStatus(\'' + r.uid + '\',\'rejected\')">رفض</button>' +

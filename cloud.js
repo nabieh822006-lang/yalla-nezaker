@@ -49,6 +49,7 @@
       createdAt: localUser().createdAt || 0,
       vip: localUser().vip || "",
       status: localUser().status || "",
+      lastApply: localUser().lastApply || 0,
       badge: localUser().badge || "",
       badgeAt: localUser().badgeAt || 0,
       doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
@@ -91,6 +92,7 @@
     out.vip = (b.vip !== undefined && b.vip !== null && b.vip !== "") ? b.vip : (a.vip || "");
     /* حالة الموافقة: السيرفر هو اللي يحددها */
     out.status = b.status || a.status || "";
+    out.lastApply = Math.max(a.lastApply || 0, b.lastApply || 0);
     /* الشارة: الطالب بيختارها والأدمن يقدر يغيّرها — الأحدث زمنًا هو اللي يكسب */
     var ba = a.badgeAt || 0, bb = b.badgeAt || 0;
     if(bb >= ba){ out.badge = b.badge || ""; out.badgeAt = bb || ba; }
@@ -116,6 +118,7 @@
       if(d.badge !== undefined){ rec.badge = d.badge || ""; }
       if(d.badgeAt) rec.badgeAt = d.badgeAt;
       if(d.status !== undefined) rec.status = d.status || "";
+      if(d.lastApply) rec.lastApply = d.lastApply;
       u[SESSION] = rec;
       saveUsers(u);
       loadProg(SESSION);
@@ -578,6 +581,9 @@
         '<p style="margin:0;opacity:.85;max-width:380px;line-height:1.9">' +
         T("مقدرناش نوافق على حسابك. لو في مشكلة أو حابب تسأل، كلّم صاحب البرنامج على واتساب.",
           "We could not approve your account. If this is a mistake, contact the app owner on WhatsApp.") + '</p>' +
+        '<div id="ynreapplymsg" style="min-height:0;font-size:13px;opacity:.85;max-width:360px;line-height:1.8"></div>' +
+        '<button type="button" id="ynreapplybtn" onclick="YNCloud.reapply()" style="padding:12px 22px;border-radius:12px;border:0;background:#ffd76a;color:#2a1c00;font-weight:800;font-size:15px;cursor:pointer">' +
+        T("قدّم تاني","Apply again") + '</button>' +
         '<a href="https://wa.me/201065072820" target="_blank" rel="noopener" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#25D366;color:#06281a;font-weight:800;text-decoration:none">' +
         T("كلّم صاحب البرنامج على واتساب","Contact the owner on WhatsApp") + '</a>' +
         '<button type="button" onclick="YNCloud.signOut()" style="padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:14px;cursor:pointer">' +
@@ -592,6 +598,48 @@
       '<button type="button" onclick="YNCloud.signOut()" style="padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:14px;cursor:pointer">' +
       T("تسجيل الخروج","Sign out") + '</button>';
   }
+  /* ---------- إعادة التقديم بعد الرفض (مرة كل 24 ساعة) ---------- */
+  var REAPPLY_WAIT = 24 * 3600 * 1000;
+  function reapplyLeft(){
+    var rec = myRec();
+    var last = rec.lastApply || 0;
+    if(!last) return 0;
+    var left = (last + REAPPLY_WAIT) - now();
+    return left > 0 ? left : 0;
+  }
+  function reapplyHint(){
+    var left = reapplyLeft();
+    if(left <= 0) return "";
+    var h = Math.ceil(left / 3600000);
+    return T("تقدّمت قبل كده قريب. تقدر تقدّم تاني بعد حوالي " + h + " ساعة.",
+             "You applied recently. You can apply again in about " + h + " hour(s).");
+  }
+  function paintReapply(){
+    try{
+      var m = document.getElementById("ynreapplymsg");
+      if(m) m.textContent = reapplyHint();
+    }catch(e){}
+  }
+  function reapply(){
+    if(approval !== "rejected" || !uid) return;
+    var left = reapplyLeft();
+    if(left > 0){ paintReapply(); return; }
+    var btn = document.getElementById("ynreapplybtn");
+    if(btn){ btn.disabled = true; btn.style.opacity = ".6"; }
+    var msg = document.getElementById("ynreapplymsg");
+    if(msg) msg.textContent = T("بيتبعت…", "Sending…");
+    docRef().update({ status: "pending", lastApply: now() }).then(function(){
+      approval = "pending";
+      paintGate();
+    }).catch(function(err){
+      if(btn){ btn.disabled = false; btn.style.opacity = ""; }
+      var c = (err && err.code) || "";
+      if(msg) msg.textContent = (c.indexOf("permission-denied") >= 0)
+        ? T("مقدرناش نبعت الطلب دلوقتي — جرّب تاني بعد شوية.", "Could not send the request right now. Try again later.")
+        : T("حصلت مشكلة في الإرسال. جرّب تاني.", "Something went wrong. Try again.");
+    });
+  }
+
   function paintGate(){
     try{
       var el = document.getElementById("yngate");
@@ -609,6 +657,7 @@
         el.setAttribute("data-kind", approval);
         el.innerHTML = gateScreenHTML(approval);
       }
+      if(approval === "rejected") paintReapply();
     }catch(e){}
   }
   function openApp(){
@@ -639,7 +688,7 @@
       if(!snap.exists){
         return ref.set({
           v: 1, name: gName || "", email: gEmail || "", photo: user.photoURL || "",
-          provider: prov, createdAt: now(), status: "pending", banned: false, vip: "", badge: "",
+          provider: prov, createdAt: now(), status: "pending", lastApply: now(), banned: false, vip: "", badge: "",
           _srv: firebase.firestore.FieldValue.serverTimestamp()
         }).then(function(){ return { status: "pending" }; });
       }
@@ -789,6 +838,7 @@
     syncNow: function(){ pushNow(); },
     setBadge: setBadge,
     _gatePreview: function(kind){ approval = kind; paintGate(); },
+    reapply: reapply,
     _gateState: function(){ return approval; },
     status: function(){ return { ready: ready, uid: uid, status: status, email: gEmail, lastSyncAt: lastSyncAt }; },
     _merge: mergeData,
