@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['yousefsayed1422011@gmail.com', 'nabieh822006@gmail.com'];
+    }
+    function isSupervisor() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/supervisors/$(request.auth.token.email));
+    }
+    function validBadge(b) {
+      return b == '' || b in [
+        'star_blue','star_gold','star_purple','star_black','star_silver','star_green','star_red','star_pink',
+        'bolt_yellow','moon_blue','diamond_cyan','heart_red','heart_black','skull','flame','crown_gold',
+        'eye_cyan','spider','devil','mask_black','mask_white','vip_gold','medal_gold','rose','toxic_green',
+        'ghost','oni','bolt_blue','moon_purple','diamond_purple',
+        'vip_gold','vip_diamond','vip_black'
+      ];
+    }
+    function vipRank(b) {
+      return b == 'vip_gold' ? 1 : (b == 'vip_diamond' ? 2 : (b == 'vip_black' ? 3 : 0));
+    }
+    function vipLevel(v) {
+      return v == 'gold' ? 1 : (v == 'diamond' ? 2 : (v == 'black' ? 3 : (v == true ? 3 : 0)));
+    }
+    function vipBadge(b) {
+      return vipRank(b) > 0;
+    }
+    function studentFields() {
+      return [
+        'v','name','photo','provider','email','done','doneCount','scores','plan','rem','today','timer',
+        'last','lang','theme','lastSeen','createdAt','updatedAt','_srv','badge','badgeAt',
+        'banned','vip','vipSince','status'
+      ];
+    }
+    /* الحسابات القديمة اللي اتسجلت قبل نظام الموافقة مالهاش status — بتتحسب مقبولة */
+    function statusOf(d) {
+      return d.get('status', 'approved');
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin() || isSupervisor();
+
+      /* حساب جديد: الطالب ينشئ مستنده بنفسه وبحالة «مستني موافقة» بس */
+      allow create: if isAdmin() || (
+        isOwner(uid)
+        && statusOf(request.resource.data) == 'pending'
+        && request.resource.data.get('banned', false) == false
+        && request.resource.data.get('vip', '') == ''
+        && validBadge(request.resource.data.get('badge', ''))
+        && !vipBadge(request.resource.data.get('badge', ''))
+      );
+
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && statusOf(resource.data) == 'approved'
+        && statusOf(request.resource.data) == statusOf(resource.data)
+        && request.resource.data.get('banned', false) == false
+        && request.resource.data.get('banned', false) == resource.data.get('banned', false)
+        && request.resource.data.get('vip', '') == resource.data.get('vip', '')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(studentFields())
+        && validBadge(request.resource.data.get('badge', ''))
+        && vipRank(request.resource.data.get('badge', '')) <= vipLevel(resource.data.get('vip', ''))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /supervisors/{email} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
