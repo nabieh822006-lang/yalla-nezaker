@@ -3911,7 +3911,7 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
       return VIP_TOP[lvl];
     }
     if(b) return b;
-    return isAdmin() ? "star_black" : "";
+    return isAdmin ? "star_black" : "";
   }
 
   function myRec(){ try{ return usersAll()[SESSION] || {}; }catch(e){ return {}; } }
@@ -4426,4 +4426,1469 @@ sync();})();</script><script>/* يلا نذاكر: التطبيق يشتغل أ�
   boot();
 })();
 
-</script></body></html>
+</script>
+<style id="v31css">
+/* ================= v31: الخطوط ================= */
+@font-face{font-family:"YN Sans";src:url("assets/fonts/sans-arabic.woff2") format("woff2");
+ unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC;
+ font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"YN Sans";src:url("assets/fonts/sans-latin.woff2") format("woff2");
+ unicode-range:U+0000-00FF,U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+2000-206F,U+2070-209F,U+20A0-20AB,U+20AD-20C4,U+2113,U+2190-21BB,U+2212,U+2215,U+2C60-2C7F,U+A720-A7FF;
+ font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"YN Kufi";src:url("assets/fonts/kufi-arabic.woff2") format("woff2");
+ unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC;
+ font-weight:600 700;font-style:normal;font-display:swap}
+@font-face{font-family:"YN Kufi";src:url("assets/fonts/kufi-latin.woff2") format("woff2");
+ unicode-range:U+0000-00FF,U+0100-02BA,U+2000-206F,U+2190-21BB,U+2212,U+2C60-2C7F,U+A720-A7FF;
+ font-weight:600 700;font-style:normal;font-display:swap}
+
+/* ================= v31: نظام التصميم الموحّد ================= */
+:root{
+  --yn-font:"YN Sans","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --yn-head:"YN Kufi","Noto Kufi Arabic","YN Sans",Tahoma,sans-serif;
+  --v-brand:#0A2440;--v-brand2:#14406E;--v-ink:#0B1F35;--v-mut:#5C6E85;
+  --v-card:#FFFFFF;--v-paper:#EDF1F7;--v-soft:#EDF2F9;--v-line:#DFE5EE;
+  --v-gold:#F5B942;--v-good:#1F9D5B;--v-bad:#C0392B;
+  --v-r:16px;--v-r-sm:12px;
+  --v-sh:0 10px 24px -22px rgba(10,36,64,.75);
+  --v-sh2:0 18px 40px -30px rgba(10,36,64,.65);
+  --yn-gap:12px;
+}
+html,body,button,input,select,textarea{font-family:var(--yn-font)}
+body{font-size:15px;line-height:1.75;letter-spacing:0}
+h1,h2,h3,h4,b,strong,.v-h1,.v-name,.yn-card .cn b,.yn-box h3,.yn-chip b,.yn-banner h2{font-family:var(--yn-head)}
+/* العناوين والأقسام: نفس المقاس والمسافات في كل الشاشات */
+.v-h1{display:flex;align-items:center;gap:10px;font-size:clamp(18px,2.1vw,22px);font-weight:700;
+ color:var(--v-ink);margin:14px 0 6px;line-height:1.5}
+.v-h1 .ico,.v-sec h2 .ico{flex:0 0 auto}
+.v-back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--v-mut);
+ margin:4px 0 2px;cursor:pointer;padding:6px 2px;border-radius:10px;text-decoration:none}
+.v-back:hover{color:var(--v-brand)}
+.v-note,.v-crumb{font-size:12px;line-height:1.85;color:var(--v-mut)}
+.v-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
+.v-sec h2{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;color:var(--v-ink)}
+.v-badge{font-size:11px;font-weight:700;color:var(--v-brand);background:var(--v-soft);
+ border:1px solid var(--v-line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.setbox{background:var(--v-card);border:1px solid var(--v-line);border-radius:var(--v-r);
+ padding:14px;margin:12px 0;box-shadow:var(--v-sh)}
+.setbox h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--v-ink)}
+.setbox p{margin:6px 0}
+.v-row,.v-les,.v-planitem,.v-pr{border-radius:14px;box-shadow:var(--v-sh);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.v-row .rt b,.v-les .v-lt,.v-planitem .v-ptxt b{font-size:13px;line-height:1.55}
+.v-row .rt small,.v-planitem .v-ptxt small{font-size:11px;line-height:1.6}
+.v-row .ri{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:var(--v-soft);color:var(--v-brand);
+ display:grid;place-items:center}
+.v-row .ri svg,.v-row .ri img{width:19px;height:19px;display:block}
+.v-btn{border-radius:13px;font-family:var(--yn-head);font-size:13px;padding:11px 16px;min-height:44px}
+.v-btns{gap:10px}
+.v-stat b{font-family:var(--yn-head)}
+.v-quote{border-radius:var(--v-r)}
+.v-opt{border-radius:12px;font-size:14.5px}
+.v-q{border-radius:var(--v-r);box-shadow:var(--v-sh)}
+.v-donebtn{border-radius:13px}
+.v-uhead{border-radius:12px 12px 0 0}
+.v-track{height:7px;border-radius:99px;overflow:hidden;background:var(--v-soft)}
+.v-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1E5C97,#0A2440);
+ transition:width .5s cubic-bezier(.22,.8,.28,1)}
+html[dir="rtl"] .v-track i{background:linear-gradient(270deg,#1E5C97,#0A2440)}
+/* أزرار الهيدر الصغيرة */
+.yn-hbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--v-line);background:var(--v-card);
+ color:var(--v-brand);display:grid;place-items:center;cursor:pointer;box-shadow:var(--v-sh)}
+.yn-hbtn:active{transform:translateY(1px)}
+/* ================= v31: كارت خطة النهاردة ================= */
+.yn-plan{background:linear-gradient(160deg,#0E2E4F 0%,#08203A 100%);color:#fff;border-radius:var(--v-r);
+ padding:14px 15px;margin:0 0 12px;box-shadow:var(--v-sh2);position:relative;overflow:hidden}
+.yn-plan::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:150px;height:150px;
+ border-radius:50%;background:radial-gradient(circle,rgba(245,185,66,.22),rgba(245,185,66,0) 70%)}
+.yn-plan .ph{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;color:#DCE7F3}
+.yn-plan .ph .ico{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.yn-plan .pn{display:flex;align-items:baseline;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.yn-plan .pn b{font-family:var(--yn-head);font-size:clamp(20px,2.6vw,26px);line-height:1.2}
+.yn-plan .pn small{font-size:12px;color:#BCCFE3;font-weight:600}
+.yn-plan .pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:9px 0 4px}
+.yn-plan .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F5B942,#FFD98A);
+ transition:width .5s cubic-bezier(.22,.8,.28,1)}
+.yn-plan .plist{display:flex;flex-direction:column;gap:7px;margin:10px 0 0}
+.yn-plan .pitem{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;cursor:pointer}
+.yn-plan .pitem:active{transform:translateY(1px)}
+.yn-plan .pitem .pi{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:rgba(255,255,255,.16);
+ display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.yn-plan .pitem .pt{flex:1;min-width:0}
+.yn-plan .pitem .pt b{display:block;font-size:12px;font-weight:700;color:#fff;line-height:1.5;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-plan .pitem .pt small{display:block;font-size:10.5px;color:#B9CCE0;line-height:1.5;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-plan .pitem .pc{color:#B9CCE0;flex:0 0 auto;display:grid;place-items:center}
+.yn-plan .pact{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.yn-plan .pact button{flex:1;min-width:120px;border:0;border-radius:12px;padding:10px 12px;cursor:pointer;
+ font-family:var(--yn-head);font-weight:700;font-size:12.5px;min-height:42px}
+.yn-plan .pact .main{background:#F5B942;color:#231600}
+.yn-plan .pact .gh{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.yn-plan.done{background:linear-gradient(160deg,#12513A 0%,#0B3A29 100%)}
+.yn-plan.done::after{background:radial-gradient(circle,rgba(120,240,180,.22),rgba(120,240,180,0) 70%)}
+/* ================= v31: صندوق البحث ================= */
+.yn-search{display:flex;align-items:center;gap:9px;background:var(--v-card);border:1px solid var(--v-line);
+ border-radius:14px;padding:11px 13px;margin:10px 0 4px;box-shadow:var(--v-sh)}
+.yn-search .si{color:var(--v-mut);display:grid;place-items:center;flex:0 0 auto}
+.yn-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--v-ink);
+ font-family:var(--yn-font);font-size:14px}
+.yn-search input::placeholder{color:var(--v-mut);opacity:.8}
+.yn-search .sx{border:0;background:var(--v-soft);color:var(--v-mut);border-radius:9px;width:26px;height:26px;
+ display:grid;place-items:center;cursor:pointer}
+.yn-res{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.yn-res .ritem{background:var(--v-card);border:1px solid var(--v-line);border-radius:14px;padding:11px 12px;
+ cursor:pointer;box-shadow:var(--v-sh)}
+.yn-res .ritem:active{transform:translateY(1px)}
+.yn-res .rtop{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--v-mut);font-weight:700}
+.yn-res .rtop img{width:18px;height:18px;object-fit:contain}
+.yn-res .rttl{font-family:var(--yn-head);font-weight:700;font-size:13px;color:var(--v-ink);margin:3px 0 2px;line-height:1.6}
+.yn-res .rsnip{font-size:11.5px;color:var(--v-mut);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;
+ -webkit-box-orient:vertical;overflow:hidden}
+.yn-res mark{background:#FDE9B4;color:#4A3400;border-radius:4px;padding:0 2px}
+:root[data-theme="dark"] .yn-res mark{background:#5A4310;color:#FFE7A8}
+.yn-empty{background:var(--v-card);border:1px dashed var(--v-line);border-radius:14px;padding:18px;
+ text-align:center;color:var(--v-mut);font-size:12.5px;line-height:1.9}
+/* ================= v31: ترتيب الطلبة ================= */
+.yn-lb{display:flex;flex-direction:column;gap:8px}
+.yn-lb .lrow{display:flex;align-items:center;gap:10px;background:var(--v-card);border:1px solid var(--v-line);
+ border-radius:14px;padding:10px 12px;box-shadow:var(--v-sh)}
+.yn-lb .lrow.me{border-color:#B9C7DA;background:var(--v-soft)}
+.yn-lb .lrank{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+ font-family:var(--yn-head);font-weight:700;font-size:12px;background:var(--v-soft);color:var(--v-brand)}
+.yn-lb .lrow:nth-child(1) .lrank{background:linear-gradient(180deg,#FFE9A8,#F5B942);color:#3A2600}
+.yn-lb .lrow:nth-child(2) .lrank{background:linear-gradient(180deg,#EDF1F7,#CBD5E1);color:#2C3A4B}
+.yn-lb .lrow:nth-child(3) .lrank{background:linear-gradient(180deg,#F6D9BE,#D9A06A);color:#3A2412}
+.yn-lb .lav{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--v-brand);color:#fff;
+ display:grid;place-items:center;font-family:var(--yn-head);font-weight:700;font-size:14px;
+ background-size:cover;background-position:center}
+.yn-lb .lnm{flex:1;min-width:0}
+.yn-lb .lnm b{display:block;font-size:12.5px;color:var(--v-ink);line-height:1.5;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yn-lb .lnm small{display:block;font-size:10.5px;color:var(--v-mut)}
+.yn-lb .lnum{font-family:var(--yn-head);font-weight:700;font-size:15px;color:var(--v-brand);flex:0 0 auto}
+.yn-lb .lnum small{font-size:9.5px;color:var(--v-mut);font-weight:600;display:block;text-align:center}
+.yn-lbhero{background:linear-gradient(160deg,#0E2E4F,#08203A);color:#fff;border-radius:var(--v-r);padding:16px;
+ text-align:center;box-shadow:var(--v-sh2);margin-bottom:12px}
+.yn-lbhero b{display:block;font-family:var(--yn-head);font-size:26px;line-height:1.2}
+.yn-lbhero small{display:block;font-size:11.5px;color:#BCCFE3;margin-top:4px}
+.yn-lbhero .lsub{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.12);
+ border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:5px 12px;font-size:11.5px;color:#EAF1F9}
+/* ================= v31: تنزيل فيديوهات المادة ================= */
+.yn-dl{background:var(--v-card);border:1px solid var(--v-line);border-radius:14px;padding:12px;
+ margin:0 0 10px;box-shadow:var(--v-sh)}
+.yn-dl .dh{display:flex;align-items:center;gap:9px}
+.yn-dl .dh .di{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--v-soft);color:var(--v-brand);
+ display:grid;place-items:center}
+.yn-dl .dt{flex:1;min-width:0}
+.yn-dl .dt b{display:block;font-size:12.5px;color:var(--v-ink);font-family:var(--yn-head);line-height:1.5}
+.yn-dl .dt small{display:block;font-size:10.5px;color:var(--v-mut)}
+.yn-dl .dbar{height:7px;border-radius:99px;background:var(--v-soft);overflow:hidden;margin:10px 0 0}
+.yn-dl .dbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1E5C97,#0A2440);
+ width:0;transition:width .3s ease}
+.yn-dl .dfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--v-mut)}
+.yn-dl .dfoot button{border:0;background:var(--v-brand);color:#fff;border-radius:10px;padding:8px 12px;
+ font-family:var(--yn-head);font-weight:700;font-size:11.5px;cursor:pointer;min-height:36px}
+.yn-dl .dfoot button.gh{background:var(--v-soft);color:var(--v-brand);border:1px solid var(--v-line)}
+.yn-dl .dfoot button[disabled]{opacity:.55;cursor:default}
+.yn-dl.ok .di{background:#E6F4EC;color:#0F7A45}
+/* ================= v31: مراجعة سريعة ================= */
+.v-qsrc{font-size:10.5px;color:var(--v-mut);font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:6px}
+.v-qsrc img{width:16px;height:16px;object-fit:contain}
+.yn-revsum{background:var(--v-card);border:1px solid var(--v-line);border-radius:var(--v-r);padding:14px;
+ box-shadow:var(--v-sh);margin:12px 0}
+.yn-revsum .rr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--v-line);font-size:12px}
+.yn-revsum .rr:last-child{border-bottom:0}
+.yn-revsum .rr b{flex:1;min-width:0;font-weight:700;color:var(--v-ink)}
+.yn-revsum .rr span{color:var(--v-mut);font-weight:700}
+/* ================= v31: صفحة التعريف ================= */
+.yn-land{max-width:1060px;margin:0 auto;padding:0 0 26px}
+.yn-land .ltop{display:flex;align-items:center;gap:10px;padding:12px 4px}
+.yn-land .ltop img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.yn-land .ltop .ln{flex:1;min-width:0}
+.yn-land .ltop .ln b{display:block;font-family:var(--yn-head);font-size:15px;color:var(--v-ink);line-height:1.4}
+.yn-land .ltop .ln small{display:block;font-size:10.5px;color:var(--v-mut)}
+.yn-land .lhero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(18px,3.4vw,34px);
+ background:linear-gradient(150deg,#0E2E4F 0%,#0A2440 55%,#08203A 100%);color:#fff;box-shadow:var(--v-sh2)}
+.yn-land .lhero::before{content:"";position:absolute;inset-inline-end:-90px;top:-90px;width:280px;height:280px;
+ border-radius:50%;background:radial-gradient(circle,rgba(245,185,66,.26),rgba(245,185,66,0) 68%)}
+.yn-land .lhero::after{content:"";position:absolute;inset-inline-start:-70px;bottom:-90px;width:230px;height:230px;
+ border-radius:50%;background:radial-gradient(circle,rgba(88,150,220,.30),rgba(88,150,220,0) 70%)}
+.yn-land .lhero .lh{position:relative;z-index:1;max-width:620px}
+.yn-land .leyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);
+ border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 12px;font-size:11px;font-weight:700;color:#EAF1F9}
+.yn-land .lhero h1{font-family:var(--yn-head);font-size:clamp(26px,4.6vw,44px);line-height:1.28;margin:12px 0 8px;color:#fff}
+.yn-land .lhero p{font-size:clamp(12.5px,1.5vw,15.5px);line-height:1.95;color:#C9DAEA;margin:0 0 16px;max-width:560px}
+.yn-land .lcta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.yn-land .lcta>*{flex:0 0 auto}
+.yn-land .lcta button,.yn-land .lcta a{border:0;border-radius:13px;padding:13px 20px;font-family:var(--yn-head);
+ font-weight:700;font-size:14px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;gap:8px;
+ text-decoration:none}
+.yn-land .lcta .main{background:#F5B942;color:#231600;box-shadow:0 12px 26px -18px rgba(245,185,66,.9)}
+.yn-land .lcta .gh{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.yn-land .lshots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0}
+.yn-land .lshots figure{margin:0;border-radius:16px;overflow:hidden;background:var(--v-card);
+ border:1px solid var(--v-line);box-shadow:var(--v-sh)}
+.yn-land .lshots img{display:block;width:100%;height:auto}
+.yn-land .lshots figcaption{font-size:10.5px;font-weight:700;color:var(--v-mut);padding:7px 10px;text-align:center}
+.yn-land .lfeat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+@media(max-width:860px){.yn-land .lfeat{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.yn-land .lfeat{grid-template-columns:1fr}}
+.yn-land .lf{background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:13px;
+ box-shadow:var(--v-sh)}
+.yn-land .lf .fi{width:38px;height:38px;border-radius:12px;background:var(--v-soft);color:var(--v-brand);
+ display:grid;place-items:center;margin-bottom:9px}
+.yn-land .lf b{display:block;font-family:var(--yn-head);font-size:13px;color:var(--v-ink);line-height:1.5}
+.yn-land .lf small{display:block;font-size:11px;color:var(--v-mut);line-height:1.75;margin-top:3px}
+.yn-land .lsec{margin:22px 0 0}
+.yn-land .lsec h2{font-family:var(--yn-head);font-size:clamp(16px,2.2vw,20px);color:var(--v-ink);margin:0 0 10px;
+ display:flex;align-items:center;gap:8px}
+.yn-land .lsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.yn-land .lstep{background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:13px;box-shadow:var(--v-sh)}
+.yn-land .lstep .sn2{width:26px;height:26px;border-radius:9px;background:var(--v-brand);color:#fff;display:grid;
+ place-items:center;font-family:var(--yn-head);font-weight:700;font-size:12px;margin-bottom:8px}
+.yn-land .lstep b{display:block;font-family:var(--yn-head);font-size:12.5px;color:var(--v-ink)}
+.yn-land .lstep small{display:block;font-size:11px;color:var(--v-mut);line-height:1.75;margin-top:2px}
+.yn-land .lfoot{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ background:#0A2039;color:#C9D8E8;border-radius:16px;padding:14px 16px;font-size:11.5px;font-weight:600}
+.yn-land .lfoot a{color:#FFE1A6;text-decoration:none}
+@media(max-width:700px){
+ .yn-land .lshots{grid-template-columns:1fr 1fr}
+ .yn-land .lshots figure:last-child{display:none}
+}
+/* ================= v31: شاشة التحميل ================= */
+#splash{background:radial-gradient(1200px 600px at 70% 0%,#123A63 0%,#0A2440 45%,#061A31 100%)!important;
+ color:#fff;gap:14px!important;z-index:99990}
+#splash .logo{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;
+ border-radius:26px!important;padding:14px!important;box-shadow:0 30px 60px -30px rgba(0,0,0,.9);
+ animation:ynSplashIn .5s cubic-bezier(.2,.8,.2,1) both,ynPulse 2.4s ease-in-out .5s infinite!important;
+ width:min(180px,46vw)!important}
+#splash .logo img{border-radius:16px!important}
+#splash .yn-stitle{font-family:var(--yn-head);font-size:clamp(20px,4vw,26px);font-weight:700;color:#fff;
+ letter-spacing:.2px;margin-top:2px}
+#splash .yn-ssub{font-size:12px;color:#A9C0D8;font-weight:600;margin-top:-4px;letter-spacing:.2px}
+#splash .yn-sbar{width:min(190px,52vw);height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+#splash .yn-sbar i{display:block;height:100%;width:38%;border-radius:99px;
+ background:linear-gradient(90deg,#F5B942,#FFE1A6);animation:ynSlide 1.15s ease-in-out infinite}
+#splash .dots{display:none!important}
+#splash .yn-sver{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:10px;color:#7E97B0;letter-spacing:.4px}
+@keyframes ynSplashIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ynPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes ynSlide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
+/* ================= v31: الحركات ================= */
+@keyframes ynUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ynFade{from{opacity:0}to{opacity:1}}
+#app.yn-anim > *{animation:ynUp .34s cubic-bezier(.22,.8,.28,1) both}
+#app.yn-anim > *:nth-child(2){animation-delay:.04s}
+#app.yn-anim > *:nth-child(3){animation-delay:.07s}
+#app.yn-anim > *:nth-child(4){animation-delay:.1s}
+#app.yn-anim > *:nth-child(5){animation-delay:.13s}
+#app.yn-anim .yn-card,#app.yn-anim .v-row,#app.yn-anim .v-les,#app.yn-anim .v-sub,#app.yn-anim .yn-res .ritem,
+#app.yn-anim .yn-lb .lrow,#app.yn-anim .lf,#app.yn-anim .lstep{animation:ynUp .38s cubic-bezier(.22,.8,.28,1) both}
+#app.yn-anim .yn-grid > *:nth-child(1),#app.yn-anim .v-subs > *:nth-child(1){animation-delay:.02s}
+#app.yn-anim .yn-grid > *:nth-child(2),#app.yn-anim .v-subs > *:nth-child(2){animation-delay:.05s}
+#app.yn-anim .yn-grid > *:nth-child(3),#app.yn-anim .v-subs > *:nth-child(3){animation-delay:.08s}
+#app.yn-anim .yn-grid > *:nth-child(4),#app.yn-anim .v-subs > *:nth-child(4){animation-delay:.11s}
+#app.yn-anim .yn-grid > *:nth-child(5),#app.yn-anim .v-subs > *:nth-child(5){animation-delay:.14s}
+#app.yn-anim .yn-grid > *:nth-child(6),#app.yn-anim .v-subs > *:nth-child(6){animation-delay:.17s}
+#app.yn-anim .yn-grid > *:nth-child(n+7),#app.yn-anim .v-subs > *:nth-child(n+7){animation-delay:.2s}
+@media(hover:hover) and (min-width:900px){
+ .yn-card:hover,.v-row:hover,.v-sub:hover,.v-les:hover{transform:translateY(-2px);box-shadow:var(--v-sh2);border-color:#C9D6E6}
+ .yn-card:hover .cb{background:linear-gradient(180deg,#1B4470,#0E2E4F)}
+ .v-row:active,.v-les:active,.yn-card:active,.v-sub:active{transform:translateY(0) scale(.995)}
+}
+.v-opt{transition:border-color .18s ease,background .18s ease,transform .12s ease}
+.v-opt:active{transform:scale(.995)}
+.v-fb{animation:ynFade .25s ease both}
+.v-sec,.v-h1,.v-back{animation:ynFade .3s ease both}
+@media(prefers-reduced-motion:reduce){
+ #app.yn-anim *,#splash *,.v-sec,.v-h1,.v-back,.v-fb{animation:none!important;opacity:1!important;transform:none!important}
+ .yn-card:hover,.v-row:hover,.v-sub:hover,.v-les:hover{transform:none}
+}
+/* ================= v31: التنقل ================= */
+.v-nav a{font-family:var(--yn-head);font-weight:600}
+.v-nav a i{display:grid;place-items:center;line-height:1}
+.v-nav a i svg{width:18px;height:18px;display:block}
+@media(max-width:899px){
+ .v-nav{padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))!important;gap:2px!important;
+  justify-content:space-around!important;border-top:1px solid #0C2B4C!important}
+ .v-nav a{flex:1 1 0;min-width:0;font-size:9px!important;padding:6px 2px!important;gap:3px!important;
+  border-radius:10px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+ .v-nav a i svg{width:20px;height:20px}
+ .v-nav a.on{background:rgba(255,255,255,.14)}
+}
+.yn-more{position:fixed;inset:0;z-index:99993;background:rgba(4,16,30,.55);backdrop-filter:blur(2px);
+ display:flex;align-items:flex-end;justify-content:center;animation:ynFade .2s ease both}
+.yn-more .sheet{width:100%;max-width:560px;background:var(--v-card);border-radius:22px 22px 0 0;
+ padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));max-height:82vh;overflow:auto;
+ animation:ynUp .26s cubic-bezier(.22,.8,.28,1) both}
+.yn-more h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-family:var(--yn-head);
+ font-size:14px;color:var(--v-ink)}
+.yn-more h3 button{border:0;background:var(--v-soft);color:var(--v-mut);border-radius:10px;width:30px;height:30px;
+ display:grid;place-items:center;cursor:pointer}
+.yn-more .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.yn-more .mi{background:var(--v-soft);border:1px solid var(--v-line);border-radius:14px;padding:11px 6px;
+ display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--v-brand)}
+.yn-more .mi b{font-family:var(--yn-head);font-size:10.5px;font-weight:700;color:var(--v-ink);text-align:center;line-height:1.4}
+.yn-more .mi:active{transform:translateY(1px)}
+/* ================= v31: الوضع الليلي ================= */
+:root[data-theme="dark"] .setbox,:root[data-theme="dark"] .v-row,:root[data-theme="dark"] .v-q,
+:root[data-theme="dark"] .yn-search,:root[data-theme="dark"] .yn-res .ritem,:root[data-theme="dark"] .yn-lb .lrow,
+:root[data-theme="dark"] .yn-dl,:root[data-theme="dark"] .yn-revsum,:root[data-theme="dark"] .yn-land .lf,
+:root[data-theme="dark"] .yn-land .lstep,:root[data-theme="dark"] .yn-empty{background:#12243A;border-color:#1D3450}
+:root[data-theme="dark"] .v-h1,:root[data-theme="dark"] .v-sec h2,:root[data-theme="dark"] .setbox h3,
+:root[data-theme="dark"] .yn-res .rttl,:root[data-theme="dark"] .yn-lb .lnm b,:root[data-theme="dark"] .yn-dl .dt b,
+:root[data-theme="dark"] .yn-land .lf b,:root[data-theme="dark"] .yn-land .lstep b,
+:root[data-theme="dark"] .yn-land .lsec h2,:root[data-theme="dark"] .yn-more .mi b{color:#E7EFF8}
+:root[data-theme="dark"] .yn-search input{color:#E7EFF8}
+:root[data-theme="dark"] .v-row .ri,:root[data-theme="dark"] .yn-dl .dh .di{background:#1B3450;color:#CFE0F2}
+:root[data-theme="dark"] .yn-more .sheet{background:#0F2137}
+:root[data-theme="dark"] .yn-more .mi{background:#16293F;border-color:#223B57}
+:root[data-theme="dark"] .yn-lb .lrow.me{background:#16304C;border-color:#2A4A6B}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .setbox,:root:not([data-theme="light"]) .v-row,:root:not([data-theme="light"]) .v-q,
+ :root:not([data-theme="light"]) .yn-search,:root:not([data-theme="light"]) .yn-res .ritem,
+ :root:not([data-theme="light"]) .yn-lb .lrow,:root:not([data-theme="light"]) .yn-dl,
+ :root:not([data-theme="light"]) .yn-revsum{background:#12243A;border-color:#1D3450}
+}
+/* ================= v31: لمسات ================= */
+.yn-toast{position:fixed;inset-inline:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));margin:auto;
+ width:max-content;max-width:88vw;background:#0B1F35;color:#fff;border-radius:12px;padding:10px 16px;
+ font-size:12.5px;font-weight:700;z-index:99995;box-shadow:0 18px 40px -22px rgba(0,0,0,.9);
+ animation:ynUp .22s ease both}
+.yn-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#0F7A45;
+ background:#E6F4EC;border-radius:99px;padding:2px 8px}
+
+/* ================= v31: منيو أضيق وأخف ================= */
+@media(min-width:900px){
+  :root{--v-navw:clamp(168px,13.4vw,208px)}
+  .v-nav{padding:0 8px!important;box-shadow:4px 0 0 0 #061D36!important}
+  .v-nav a{height:39px!important;padding:0 9px!important;font-size:11.5px!important;gap:8px!important;
+   border-radius:10px!important;border-bottom:1px solid rgba(255,255,255,.055)!important}
+  .v-nav a i svg{width:16px!important;height:16px!important}
+  .yn-side-top .slogo{width:calc(100% + 16px)!important;margin:0 -8px 6px!important;max-height:82px;overflow:hidden}
+  .yn-side-top .slogo img{max-height:82px;object-fit:contain;object-position:center}
+  .yn-flour{font-size:10px!important;padding:7px 4px 14px!important;line-height:1.6!important}
+  .yn-flour svg{width:56px!important}
+  .v-nav::-webkit-scrollbar{width:0}
+}
+@media(min-width:900px) and (max-height:560px){
+  .v-nav a{height:34px!important;font-size:11px!important}
+  .yn-side-top .slogo{max-height:58px;overflow:hidden}
+}
+
+/* ================= v31: تنسيقات ما بعد المراجعة ================= */
+.yn-lb{max-width:780px}
+.yn-lb .lrow{padding:9px 12px}
+.yn-lb .lnm small{font-size:10px}
+.yn-res{max-width:860px}
+.yn-revsum{max-width:780px}
+@media(max-width:899px){.yn-lb,.yn-res{max-width:none}}
+
+.yndlgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:760px){.yndlgrid{grid-template-columns:1fr 1fr}}
+.yndlgrid .yn-dl{margin:0}
+
+/* كارت خطة النهاردة: أضيق شوية */
+.yn-plan{padding:13px 14px}
+.yn-plan .pn{margin:6px 0 0;gap:6px}
+.yn-plan .pbar{margin:8px 0 2px}
+.yn-plan .plist{margin-top:9px}
+
+/* نقطة الأنشطة: نقطة خضرا بدل علامة ✓ */
+.yn-act li i.ad{width:8px!important;height:8px!important;flex:0 0 8px!important;border-radius:50%!important;
+ background:#1F9D5B!important;color:transparent!important;font-size:0!important;margin-top:8px!important;display:block!important}
+.yn-act li i.ad.sc{background:#2F6FB0!important}
+.yn-act li i.ad.day{background:#B98A2E!important}
+
+.yn-land .lfeat.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.yn-land .lfeat.four{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.yn-land .lfeat.four{grid-template-columns:1fr}}
+.yn-land .lshots img{background:#0B2543}
+
+/* شارة المستخدم في الهيدر على الموبايل: وسط، مقصوصة، مش طالعة برة */
+@media(max-width:899px){
+  .yn-head .yh-brand{flex-wrap:wrap;justify-content:center;gap:4px}
+  .yn-head .yn-user{order:3;max-width:min(78vw,320px);margin:2px auto 0;background:rgba(255,255,255,.85);
+   border:1px solid #DCE6F2;border-radius:99px;padding:4px 10px}
+  .yn-head .yn-user .un b{font-size:11px;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:900px){
+  .yn-head .yn-user{max-width:240px}
+  .yn-head .yn-user .un b{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+}
+
+</style>
+<script id="v31js">
+/* =====================================================================
+   v31 — دفعة التطوير (١) مميزات: خطة اليوم · مراجعة سريعة · ترتيب الطلبة
+   · تنزيل فيديوهات المادة · بحث في كل الدروس
+   (٢) شكل: صفحة تعريف · تصميم موحّد وأيقونات · حركات · شاشة تحميل
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------- أدوات صغيرة ---------------- */
+  var APP = document.getElementById('app');
+  function T(a, e) { return (typeof LANG !== 'undefined' && LANG === 'en') ? (e || a) : a; }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function toast(msg) {
+    try {
+      var d = document.createElement('div'); d.className = 'yn-toast'; d.textContent = msg;
+      document.body.appendChild(d);
+      setTimeout(function () { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; }, 1900);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2300);
+    } catch (e) {}
+  }
+  function subjImg(i, cls) {
+    var key = (typeof SUBART !== 'undefined' && SUBART[i]) ? SUBART[i] : 'ar';
+    var src = (window.ART && ART['ic_' + key]) || '';
+    return '<img class="' + (cls || '') + '" src="' + src + '" alt="" aria-hidden="true" loading="lazy">';
+  }
+
+  /* ---------------- أيقونات مرسومة (بدل الإيموجي) ---------------- */
+  var P = {
+    home: '<path d="M3.2 10.4 12 3.4l8.8 7"/><path d="M5.6 9.4V19a1.6 1.6 0 0 0 1.6 1.6h3V15h3.6v5.6h3A1.6 1.6 0 0 0 18.4 19V9.4"/>',
+    book: '<path d="M4 4.6h5.2A2.8 2.8 0 0 1 12 7.4v12a2.2 2.2 0 0 0-2.2-2.2H4z"/><path d="M20 4.6h-5.2A2.8 2.8 0 0 0 12 7.4v12a2.2 2.2 0 0 1 2.2-2.2H20z"/>',
+    video: '<rect x="2.6" y="5.2" width="18.8" height="13.6" rx="3.2"/><path d="M10.2 9.4l4.6 2.6-4.6 2.6z"/>',
+    quiz: '<path d="M5 4.6h9.4L19 9.2v10.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V6.2A1.6 1.6 0 0 1 5 4.6z"/><path d="M14 4.8v4.6h4.6"/><path d="M7.6 13.4l1.6 1.6 3-3.2"/>',
+    room: '<circle cx="9" cy="8.4" r="3"/><path d="M3.4 20c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><circle cx="17.2" cy="9.4" r="2.4"/><path d="M16 14.6c2.5.2 4.4 2.2 4.4 5.4"/>',
+    file: '<path d="M6 3.6h7.6L19 9v10.6a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.4A1.8 1.8 0 0 1 6 3.6z"/><path d="M13.4 3.8V9H19"/><path d="M8 13h7M8 16.4h5"/>',
+    chart: '<path d="M4 19.4h16"/><rect x="6" y="11.6" width="3.2" height="6.4" rx="1"/><rect x="11" y="7.4" width="3.2" height="10.6" rx="1"/><rect x="16" y="13.6" width="3.2" height="4.4" rx="1"/>',
+    timer: '<circle cx="12" cy="13" r="7.6"/><path d="M12 9.4V13l2.6 1.8"/><path d="M9.4 3.4h5.2"/>',
+    cloud: '<path d="M7.4 18.6A4.4 4.4 0 0 1 7 9.9a5.6 5.6 0 0 1 10.7 1.2 3.6 3.6 0 0 1-.6 7.5z"/><path d="M12 11.4v4.8"/><path d="M9.9 14.2 12 16.3l2.1-2.1"/>',
+    settings: '<circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.2M12 18.4v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1"/>',
+    help: '<circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1 1-1.1 1.8v.3"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6 20 20"/>',
+    trophy: '<path d="M8 4.4h8v3.2a4 4 0 0 1-8 0z"/><path d="M8 5.4H5.2v1.4a3 3 0 0 0 3 3M16 5.4h2.8v1.4a3 3 0 0 1-3 3"/><path d="M12 12.2v3.4M9 20h6M10.4 15.6h3.2v4.4h-3.2z"/>',
+    medal: '<circle cx="12" cy="14.6" r="5.2"/><path d="M8.4 9.6 6 3.4h12l-2.4 6.2"/><path d="M12 12.6l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/>',
+    calendar: '<rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.4"/><path d="M3.6 9.8h16.8M8.4 3.6v3.2M15.6 3.6v3.2"/>',
+    check: '<path d="M4.8 12.6l4.4 4.4 10-10.4"/>',
+    checkc: '<circle cx="12" cy="12" r="8.4"/><path d="M8.4 12.2l2.6 2.6 4.8-5.2"/>',
+    play: '<circle cx="12" cy="12" r="8.6"/><path d="M10.2 8.8l5.4 3.2-5.4 3.2z"/>',
+    download: '<path d="M12 3.6v10.4"/><path d="M8 10.2 12 14.2l4-4"/><path d="M4.4 17.4v1.6a1.8 1.8 0 0 0 1.8 1.8h11.6a1.8 1.8 0 0 0 1.8-1.8v-1.6"/>',
+    arrow: '<path d="M14.4 5.6 8 12l6.4 6.4"/>',
+    arrow2: '<path d="M9.6 5.6 16 12l-6.4 6.4"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.4V10h-5.4"/>',
+    list: '<path d="M8.4 6.4H20M8.4 12H20M8.4 17.6H20"/><circle cx="4.4" cy="6.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.4" cy="17.6" r="1.2" fill="currentColor" stroke="none"/>',
+    flame: '<path d="M12 3.4c3.4 3.6 5.4 6.2 5.4 9a5.4 5.4 0 0 1-10.8 0c0-2.8 2-5.4 5.4-9z"/><path d="M12 10.6c1.4 1.6 2 2.6 2 3.6a2 2 0 0 1-4 0c0-1 .6-2 2-3.6z"/>',
+    star: '<path d="M12 3.6l2.6 5.4 5.8.8-4.2 4.2 1 6-5.2-2.8-5.2 2.8 1-6L3.6 9.8l5.8-.8z"/>',
+    user: '<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c0-3.6 3.2-6 7.2-6s7.2 2.4 7.2 6"/>',
+    lock: '<rect x="5" y="10.4" width="14" height="10" rx="2.4"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4"/>',
+    shield: '<path d="M12 3.6l7 2.6v5.2c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6.2z"/><path d="M9 12l2 2 4-4"/>',
+    wifi: '<path d="M4.6 9.2a12 12 0 0 1 14.8 0M7.4 12.6a8 8 0 0 1 9.2 0M10.2 16a4 4 0 0 1 3.6 0"/><circle cx="12" cy="19.4" r="1" fill="currentColor" stroke="none"/>',
+    sparkle: '<path d="M12 4.2l1.7 4.3 4.3 1.7-4.3 1.7L12 16.2l-1.7-4.3L6 10.2l4.3-1.7z"/><path d="M18.4 15.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    clock: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.2 2"/>',
+    eye: '<path d="M2.8 12S6.4 5.8 12 5.8 21.2 12 21.2 12 17.6 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    trash: '<path d="M4.6 7.2h14.8"/><path d="M9.4 7.2V4.8h5.2v2.4"/><path d="M6.6 7.2 7.6 20a1.6 1.6 0 0 0 1.6 1.4h5.6A1.6 1.6 0 0 0 16.4 20l1-12.8"/>',
+    more: '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+    offline: '<path d="M3.6 3.6l16.8 16.8"/><path d="M8.6 8.9a12 12 0 0 1 10.8.3M6.6 12.6a8 8 0 0 1 3.2-.8M10.6 16a4 4 0 0 1 3.2-.3"/><circle cx="12" cy="19.4" r="1" fill="currentColor" stroke="none"/>',
+    pencil: '<path d="M4.4 19.6l.8-3.6L15.6 5.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8z"/><path d="M14.2 7l2.8 2.8"/>',
+    target: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'
+  };
+  function ic(name, size, cls) {
+    var d = P[name] || P.list;
+    var s = size || 20;
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s +
+      '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
+  window.YNIC = ic;
+
+  /* إيموجي الواجهة → أيقونة مرسومة */
+  var EMO = {
+    '🏠': 'home', '📚': 'book', '🎬': 'video', '📝': 'pencil', '🎥': 'room', '📄': 'file', '📈': 'chart',
+    '📊': 'chart', '⏱': 'timer', '💾': 'cloud', '⚙️': 'settings', '⚙': 'settings', '❓': 'help', '🏆': 'trophy',
+    '📅': 'calendar', '⏰': 'clock', '⏱': 'timer', '⏳': 'clock', '⌛': 'clock',
+    '✅': 'checkc', '☐': 'target', '▶': 'play', '⬇': 'download', '👁': 'eye',
+    '✕': 'close', '✓': 'check', '✔': 'check', '🔍': 'search', '🎉': 'sparkle', '🧪': 'target',
+    '💬': 'room', '⭐': 'star', '✨': 'sparkle', '🔒': 'lock', '📌': 'target', '🏅': 'medal', '💡': 'sparkle',
+    '🚫': 'lock', '🗑': 'trash', '📥': 'download', '🎯': 'target', '🕐': 'clock'
+  };
+  var SUBEMO = { '📐': 'math', '⚗': 'chem', '🧱': 'tools', '🇩🇪': 'de', '🕌': 'mosque', '📖': 'ar', '🇪🇬': 'eg', '💻': 'ai', '🇬🇧': 'uk' };
+  var EMO_CLASS = '[\\u{1F000}-\\u{1FAFF}\\u{2190}-\\u{21FF}\\u{2300}-\\u{23FF}\\u{2600}-\\u{27BF}\\u{2B00}-\\u{2BFF}\\u{FE0F}\\u{20E3}\\u{1F1E6}-\\u{1F1FF}]';
+  var EMO_RE = new RegExp('^(' + EMO_CLASS + '+)\\s*', 'u');
+  var EMO_END = new RegExp('\\s*(' + EMO_CLASS + '+)$', 'u');
+  var SKIP = '.v-q,.v-opt,.v-fb,.t,.v-intro,.v-meta2,.ynbgrid,.v-lt,.v-ptxt,.rsnip,.v-vcard,.v-txt,.yn-act,[data-noico]';
+
+  function iconize(root) {
+    if (!root) return;
+    var nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) nodes.push(w.currentNode);
+    for (var n = 0; n < nodes.length; n++) {
+      var node = nodes[n], p = node.parentNode;
+      if (!p || p.nodeType !== 1) continue;
+      if (p.closest && p.closest(SKIP)) continue;
+      var tag = p.tagName, cl = p.className || '';
+      var full = typeof cl === 'string' && /(^|\s)(ri|pi|vvi|v-chip|yn-sico|si)(\s|$)/.test(cl);
+      var head = (tag === 'H1' || tag === 'H2' || tag === 'H3' || tag === 'H4' || tag === 'B' || tag === 'SPAN' ||
+        tag === 'SMALL' || tag === 'DIV' || tag === 'I' || tag === 'BUTTON' || tag === 'A' || tag === 'LABEL' ||
+        tag === 'LI' || tag === 'P');
+      var txt = node.nodeValue || '';
+      var m = EMO_RE.exec(txt) || EMO_END.exec(txt);
+      if (!m) continue;
+      var atEnd = (m.index > 0 || !EMO_RE.test(txt)) && txt.trim().slice(-m[1].length) === m[1];
+      var key = m[1].replace(/\uFE0F/g, '');
+      var sub = SUBEMO[key] || SUBEMO[m[1]];
+      if (sub) {
+        if (!full && !head) continue;
+        var img = document.createElement('img');
+        img.src = (window.ART && ART['ic_' + sub]) || '';
+        img.alt = ''; img.setAttribute('aria-hidden', 'true'); img.loading = 'lazy';
+        img.style.cssText = 'width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.18em;display:inline-block';
+        if (atEnd) { p.insertBefore(img, node.nextSibling); node.nodeValue = txt.slice(0, m.index); }
+        else { p.insertBefore(img, node); node.nodeValue = txt.slice(m[0].length); }
+        continue;
+      }
+      var name = EMO[key] || EMO[m[1]];
+      if (!name) continue;
+      if (!full && !head) continue;
+      var sp = document.createElement('span');
+      sp.className = 'ico';
+      sp.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;vertical-align:-.2em';
+      sp.innerHTML = ic(name, full ? 18 : 19);
+      if (atEnd) { p.insertBefore(sp, node.nextSibling); node.nodeValue = txt.slice(0, m.index); }
+      else { p.insertBefore(sp, node); node.nodeValue = txt.slice(m[0].length); }
+    }
+  }
+  window.YNICONIZE = iconize;
+
+  /* ---------------- التنقل ---------------- */
+  var NAV = [
+    { k: 0, ic: 'home', ar: 'الرئيسية', en: 'Home', fn: 'home()' },
+    { k: 1, ic: 'book', ar: 'المواد الدراسية', en: 'Subjects', fn: 'goSubjects()' },
+    { k: 15, ic: 'trophy', ar: 'ترتيب الطلبة', en: 'Leaderboard', fn: 'leaderboardPage()' },
+    { k: 16, ic: 'search', ar: 'بحث في الدروس', en: 'Search lessons', fn: 'searchPage()' },
+    { k: 10, ic: 'video', ar: 'فيديوهات الشرح', en: 'Lesson videos', fn: 'videosPage()' },
+    { k: 17, ic: 'pencil', ar: 'مراجعة سريعة', en: 'Quick review', fn: 'reviewPage()' },
+    { k: 8, ic: 'quiz', ar: 'اختبارات سريعة', en: 'Quick quizzes', fn: 'quizzesPage()' },
+    { k: 11, ic: 'room', ar: 'ذاكر مع الآخرين', en: 'Study with others', fn: 'roomPicker()' },
+    { k: 9, ic: 'file', ar: 'ملخصات الدروس', en: 'Lesson summaries', fn: 'summariesPage()' },
+    { k: 2, ic: 'chart', ar: 'متابعة التقدم', en: 'Progress', fn: 'progressPage()' },
+    { k: 3, ic: 'medal', ar: 'إنجازاتي', en: 'My badges', fn: 'achievements()' },
+    { k: 6, ic: 'timer', ar: 'مؤقت التركيز', en: 'Focus timer', fn: 'focusPage()' },
+    { k: 7, ic: 'cloud', ar: 'النسخة الاحتياطية', en: 'Backup', fn: 'backupPage()' },
+    { k: 4, ic: 'settings', ar: 'الإعدادات', en: 'Settings', fn: 'settings()' },
+    { k: 5, ic: 'help', ar: 'مساعدة', en: 'Help', fn: 'helpPage()' }
+  ];
+  var MOBILE_PRIMARY = [0, 1, 15, 16];
+  function isMobile() { try { return window.matchMedia('(max-width:899px)').matches; } catch (e) { return false; } }
+  function navItem(it) {
+    return '<a data-k="' + it.k + '" onclick="' + it.fn + '" title="' + T(it.ar, it.en) + '"><i>' +
+      ic(it.ic, 18) + '</i><span>' + T(it.ar, it.en) + '</span></a>';
+  }
+  function buildNav() {
+    var n = document.querySelector('.v-nav'); if (!n) return;
+    var h = '', i;
+    if (isMobile()) {
+      for (i = 0; i < NAV.length; i++) if (MOBILE_PRIMARY.indexOf(NAV[i].k) >= 0) h += navItem(NAV[i]);
+      h += '<a data-k="more" onclick="YNMore.open()" title="' + T('كل الصفحات', 'All pages') + '"><i>' +
+        ic('more', 18) + '</i><span>' + T('المزيد', 'More') + '</span></a>';
+    } else {
+      h = '<div class="yn-side-top"><div class="slogo"><img alt="" src="' + ((window.ART && ART.logo) || '') + '"></div>' +
+        '<b>' + T('يلا نذاكر', 'Yalla Nezaker') + '</b><small><i></i><span>' +
+        T('معًا نحو التفوق', 'Towards excellence') + '</span><i></i></small></div>';
+      for (i = 0; i < NAV.length; i++) h += navItem(NAV[i]);
+      h += '<div class="yn-flour">' + T('نجاحك يبدأ من هنا..', 'Your success starts here..') +
+        '<svg viewBox="0 0 100 12" aria-hidden="true"><path d="M3 10 Q50 1 97 8" fill="none" stroke="#F5B942" ' +
+        'stroke-width="3" stroke-linecap="round"/></svg></div>';
+    }
+    n.innerHTML = h;
+    n.style.display = '';
+    var cur = (window.CUR && CUR.p) ? CUR.p : 'home';
+    var map = { home: 0, sub: 1, vids: 10, videos: 10, les: 1, exam: 1, quizzes: 8, summaries: 9, progress: 2, stats: 2,
+      achievements: 3, focus: 6, backup: 7, settings: 4, help: 5, planner: 0, leaderboard: 15, search: 16, review: 17,
+      room: 11 };
+    if (map[cur] !== undefined) vnav(map[cur]);
+  }
+  window.buildNav = buildNav;
+
+  /* قائمة «المزيد» على الموبايل */
+  var YNMore = {
+    open: function () {
+      if (document.getElementById('ynmore')) return;
+      var g = '';
+      for (var i = 0; i < NAV.length; i++) {
+        g += '<button type="button" class="mi" onclick="YNMore.pick(\'' + NAV[i].fn + '\')"><i>' + ic(NAV[i].ic, 22) +
+          '</i><b>' + T(NAV[i].ar, NAV[i].en) + '</b></button>';
+      }
+      var d = document.createElement('div');
+      d.id = 'ynmore'; d.className = 'yn-more';
+      d.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><h3><span>' + T('كل الصفحات', 'All pages') +
+        '</span><button type="button" aria-label="' + T('إغلاق', 'Close') + '" onclick="YNMore.close()">' +
+        ic('close', 16) + '</button></h3><div class="mgrid">' + g + '</div></div>';
+      d.addEventListener('click', function (e) { if (e.target === d) YNMore.close(); });
+      document.body.appendChild(d);
+    },
+    close: function () { var d = document.getElementById('ynmore'); if (d && d.parentNode) d.parentNode.removeChild(d); },
+    pick: function (fn) { YNMore.close(); try { (new Function(fn))(); } catch (e) {} }
+  };
+  window.YNMore = YNMore;
+
+  /* ---------------- الحركات وشاشة التحميل ---------------- */
+  function animate() {
+    if (!APP) return;
+    APP.classList.remove('yn-anim');
+    void APP.offsetWidth;
+    APP.classList.add('yn-anim');
+  }
+  var _at = window.at;
+  window.at = function (p, a) { var r = _at.apply(null, arguments); try { animate(); } catch (e) {} return r; };
+
+  function splashUpgrade() {
+    var s = document.getElementById('splash');
+    if (!s || s.getAttribute('data-v31')) return;
+    s.setAttribute('data-v31', '1');
+    var sub = document.createElement('div');
+    sub.className = 'yn-ssub'; sub.textContent = T('تعلم .. راجع .. امتحن', 'learn · revise · test');
+    var bar = document.createElement('div');
+    bar.className = 'yn-sbar'; bar.innerHTML = '<i></i>';
+    s.appendChild(sub); s.appendChild(bar);
+  }
+  function hideSplash() {
+    var s = document.getElementById('splash');
+    if (!s) return;
+    s.classList.add('hide');
+    setTimeout(function () { if (s && s.parentNode) s.parentNode.removeChild(s); }, 520);
+  }
+
+  window.YNSplash = { up: splashUpgrade, hide: hideSplash };
+  window.YN31 = { ic: ic, toast: toast, animate: animate, iconize: iconize, buildNav: buildNav, ls: ls, lsSet: lsSet,
+    esc: esc2, subjImg: subjImg };
+})();
+
+/* ================= v31 — المميزات ================= */
+(function () {
+  'use strict';
+  var X = window.YN31, ic = X.ic, T = window.T, esc = X.esc, toast = X.toast, ls = X.ls, lsSet = X.lsSet;
+  var A = document.getElementById('app');
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sess() { try { return (typeof SESSION !== 'undefined') ? SESSION : null; } catch (e) { return null; } }
+  function doneMap() { try { return (typeof DONE !== 'undefined') ? DONE : {}; } catch (e) { return {}; } }
+  function needLogin() { if (!sess()) { window.authPage('login'); return true; } return false; }
+
+  /* ============ ١) الأسبوع + ترتيب الطلبة ============ */
+  function weekKey(d) {
+    d = d || new Date();
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var back = (t.getDay() + 1) % 7;          /* الأسبوع بيبدأ السبت */
+    t.setDate(t.getDate() - back);
+    return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  }
+  function weekRec() {
+    var w = ls('yn_week', null), k = weekKey();
+    if (!w || w.k !== k || typeof w.n !== 'number') w = { k: k, n: 0, keys: {} };
+    if (!w.keys) w.keys = {};
+    return w;
+  }
+  function weekCount() { return weekRec().n || 0; }
+  function weekAdd(key) {
+    var w = weekRec(); if (w.keys[key]) return;
+    w.keys[key] = 1; w.n = (w.n || 0) + 1; lsSet('yn_week', w); boardPush();
+  }
+  function weekSub(key) {
+    var w = weekRec(); if (!w.keys[key]) return;
+    delete w.keys[key]; w.n = Math.max(0, (w.n || 0) - 1); lsSet('yn_week', w); boardPush();
+  }
+
+  function fbdb() { try { return (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) ? firebase.firestore() : null; } catch (e) { return null; } }
+  function fbuser() { try { return firebase.auth().currentUser; } catch (e) { return null; } }
+  function gateOk() { try { return !window.YNCloud || !YNCloud._gateState || YNCloud._gateState() === 'approved'; } catch (e) { return true; } }
+  var pushTimer = null, boardErr = '';
+  function boardPush() { if (pushTimer) clearTimeout(pushTimer); pushTimer = setTimeout(boardWrite, 1500); }
+  function boardWrite() {
+    var db = fbdb(), u = fbuser();
+    var s0 = sess();
+    if (!db || !u || !s0 || s0 === 'guest' || !gateOk()) return;
+    var rec = {}; try { rec = (usersAll()[s0] || {}); } catch (e) {}
+    var k = weekKey(), n = weekCount();
+    var ref = db.collection('board').doc(u.uid);
+    ref.get().then(function (snap) {
+      var d = snap.exists ? (snap.data() || {}) : {};
+      if (d.weekKey === k && (d.n || 0) > n) {           /* جهاز تاني عدّى قدامنا */
+        var w = weekRec(); w.n = d.n; lsSet('yn_week', w);
+        return null;
+      }
+      return ref.set({
+        name: String(rec.name || u.displayName || '').slice(0, 40),
+        photo: String(rec.photo || u.photoURL || '').slice(0, 400),
+        n: n, weekKey: k, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }).then(function () { boardErr = ''; }).catch(function (err) { boardErr = (err && err.code) || 'err'; });
+  }
+
+  function weekLabel() {
+    var k = weekKey().split('-');
+    var d = new Date(+k[0], +k[1] - 1, +k[2]);
+    var end = new Date(d.getTime() + 6 * 86400000);
+    var f = function (x) { return x.getDate() + '/' + (x.getMonth() + 1); };
+    return f(d) + ' — ' + f(end);
+  }
+
+  function leaderboardPage() {
+    if (needLogin()) return;
+    window.at('leaderboard', []); window.vnav(15);
+    var me = '';
+    try { me = (usersAll()[sess()] || {}).name || ''; } catch (e) {}
+    A.innerHTML =
+      '<div class="v-back" onclick="home()">' + ic('arrow', 15) + ' ' + T('الرئيسية', 'Home') + '</div>' +
+      '<h1 class="v-h1">' + ic('trophy', 21) + ' ' + T('ترتيب الطلبة', 'Leaderboard') + '</h1>' +
+      '<p class="v-note">' + T('مين خلّص أكتر دروس الأسبوع ده (' + weekLabel() + '). الترتيب بيتحدّث لوحده مع كل درس تخلّصه.',
+        'Who finished the most lessons this week (' + weekLabel() + '). It updates by itself as lessons are finished.') + '</p>' +
+      '<div id="ynlbbody"><div class="yn-empty">' + T('بيحمّل الترتيب…', 'Loading the leaderboard…') + '</div></div>';
+    window.scrollTo(0, 0);
+    renderBoard();
+  }
+
+  function renderBoard() {
+    var box = document.getElementById('ynlbbody'); if (!box) return;
+    var db = fbdb(), u = fbuser();
+    if (!db || !u) {
+      box.innerHTML = '<div class="yn-empty"><b>' + T('الترتيب محتاج نت', 'The leaderboard needs a connection') + '</b><br>' +
+        T('افتح البرنامج والنت شغال عشان تشوف ترتيب زمايلك.', 'Open the app while online to see how your classmates are doing.') +
+        '</div><div class="v-btns"><button class="v-btn" onclick="leaderboardPage()">' + ic('refresh', 16) + ' ' +
+        T('جرّب تاني', 'Try again') + '</button></div>';
+      return;
+    }
+    boardWrite();
+    var myN = weekCount();
+    db.collection('board').where('weekKey', '==', weekKey()).limit(300).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (doc) {
+        var d = doc.data() || {};
+        rows.push({ uid: doc.id, name: String(d.name || '').trim(), photo: d.photo || '', n: parseInt(d.n, 10) || 0 });
+      });
+      rows.sort(function (a, b) { return (b.n - a.n) || (a.name < b.name ? -1 : 1); });
+      var myIdx = -1;
+      for (var i = 0; i < rows.length; i++) if (rows[i].uid === u.uid) { myIdx = i; break; }
+      if (myIdx < 0) { rows.push({ uid: u.uid, name: (u.displayName || ''), photo: u.photoURL || '', n: myN, me: true }); rows.sort(function (a, b) { return (b.n - a.n) || 0; }); for (var j = 0; j < rows.length; j++) if (rows[j].uid === u.uid) { myIdx = j; break; } }
+      if (!rows.length) {
+        box.innerHTML = '<div class="yn-empty">' + T('لسه محدش سجّل دروس الأسبوع ده — كن أول واحد.', 'Nobody has logged lessons this week yet. Be the first.') + '</div>';
+        return;
+      }
+      var mineN = rows[myIdx] ? rows[myIdx].n : myN;
+      var html = '<div class="yn-lbhero"><b>#' + (myIdx + 1) + '</b><small>' +
+        T('ترتيبك الأسبوع ده', 'your rank this week') + '</small><div class="lsub">' + ic('flame', 14) + ' ' +
+        mineN + ' ' + T('درس خلصتهم', 'lessons finished') + '</div></div><div class="yn-lb">';
+      var top = rows.slice(0, 20);
+      for (var k = 0; k < top.length; k++) {
+        var r = top[k], isMe = (r.uid === u.uid);
+        html += '<div class="lrow' + (isMe ? ' me' : '') + '">' +
+          '<span class="lrank">' + (k + 1) + '</span>' +
+          '<span class="lav"' + (r.photo ? ' style="background-image:url(\'' + esc(String(r.photo).replace(/'/g, '%27')) + '\')"' : '') + '>' +
+          (r.photo ? '' : esc((r.name || '؟').charAt(0))) + '</span>' +
+          '<span class="lnm"><b>' + esc(r.name || T('طالب', 'Student')) + (isMe ? ' · ' + T('إنت', 'you') : '') + '</b>' +
+          '<small>' + T('الأسبوع ده', 'this week') + '</small></span>' +
+          '<span class="lnum">' + r.n + '<small>' + T('درس', 'lessons') + '</small></span></div>';
+      }
+      html += '</div>';
+      if (myIdx >= 20) {
+        html += '<div class="yn-sec"><h2>' + T('مكانك', 'Your place') + '</h2></div><div class="yn-lb">' +
+          '<div class="lrow me"><span class="lrank">' + (myIdx + 1) + '</span><span class="lav">' +
+          esc((rows[myIdx].name || '؟').charAt(0)) + '</span><span class="lnm"><b>' +
+          esc(rows[myIdx].name || T('إنت', 'You')) + '</b><small>' + myN + ' ' + T('دروس', 'lessons') +
+          '</small></span><span class="lnum">' + myN + '<small>' + T('درس', 'lessons') + '</small></span></div></div>';
+      }
+      html += '<div class="v-btns" style="margin-top:12px"><button class="v-btn gh" onclick="leaderboardPage()">' +
+        ic('refresh', 16) + ' ' + T('تحديث', 'Refresh') + '</button>' +
+        '<button class="v-btn" onclick="home()">' + T('ذاكر دلوقتي', 'Study now') + '</button></div>';
+      box.innerHTML = html;
+    }).catch(function (err) {
+      var code = (err && err.code) || '';
+      box.innerHTML = '<div class="yn-empty"><b>' + T('مقدرناش نحمّل الترتيب', 'Could not load the leaderboard') + '</b><br>' +
+        (code.indexOf('permission-denied') >= 0
+          ? T('الترتيب لسه مش مفعّل على السيرفر. كلّم صاحب البرنامج يفعّله.', 'The leaderboard is not enabled on the server yet. Ask the app owner to enable it.')
+          : T('حصلت مشكلة في الاتصال. جرّب تاني.', 'Something went wrong with the connection. Try again.')) +
+        '</div><div class="v-btns"><button class="v-btn" onclick="leaderboardPage()">' + ic('refresh', 16) + ' ' +
+        T('جرّب تاني', 'Try again') + '</button></div>';
+    });
+  }
+
+  /* ============ ٢) خطة النهاردة ============ */
+  function planToday() {
+    var c = null; try { c = planCfg(); } catch (e) {}
+    var per = Math.max(1, parseInt(c && c.per, 10) || 3);
+    var un = []; try { un = undoneL(); } catch (e) {}
+    var done = 0; try { done = doneToday(); } catch (e) {}
+    var quota = Math.max(0, per - done);
+    return { per: per, done: done, quota: quota, items: un.slice(0, quota), left: un.length, exam: (c && c.exam) || '' };
+  }
+  function planTodayHTML() {
+    var p = planToday();
+    var pct = Math.round(Math.min(1, p.per ? p.done / p.per : 0) * 100);
+    var head = '<div class="ph">' + ic('calendar', 15) + '<span>' + T('خطة النهاردة', "Today's plan") + '</span>' +
+      (p.done >= p.per ? '<span class="yn-tag">' + T('خلصت', 'Done') + '</span>' : '') + '</div>';
+    var body = '';
+    if (p.done >= p.per) {
+      body = '<div class="pn"><b>' + T('خلصت مذاكرة النهاردة', "Today's study is done") + '</b><small>' +
+        T(p.done + ' دروس النهاردة', p.done + ' lessons today') + '</small></div>' +
+        '<div class="pbar"><i style="width:100%"></i></div>' +
+        '<div class="pact"><button class="main" onclick="reviewPage()">' + ic('pencil', 15) + ' ' +
+        T('مراجعة سريعة', 'Quick review') + '</button><button class="gh" onclick="planner()">' +
+        T('غيّر الخطة', 'Edit plan') + '</button></div>';
+      return '<section class="yn-plan done">' + head + body + '</section>';
+    }
+    body = '<div class="pn"><b>' + Math.min(p.quota, p.items.length) + ' ' + T('دروس النهاردة', 'lessons today') +
+      '</b><small>' + T('خلصت ' + p.done + ' من ' + p.per, 'done ' + p.done + ' of ' + p.per) + '</small></div>' +
+      '<div class="pbar"><i style="width:' + pct + '%"></i></div>';
+    if (p.items.length) {
+      body += '<div class="plist">';
+      for (var i = 0; i < Math.min(3, p.items.length); i++) {
+        var q = p.items[i], s = S[q[0]], t = s.u[q[1]].l[q[2]][0];
+        body += '<div class="pitem" onclick="les(' + q[0] + ',' + q[1] + ',' + q[2] + ')">' +
+          '<span class="pi">' + (i + 1) + '</span><span class="pt"><b dir="auto">' + esc(t) + '</b><small>' +
+          esc(subTitle(s)) + ' · <bdi>' + esc(s.u[q[1]].n) + '</bdi></small></span>' +
+          '<span class="pc">' + ic('arrow', 14) + '</span></div>';
+      }
+      if (p.items.length > 3) body += '<div class="pitem" onclick="planner()"><span class="pi">+' +
+        (p.items.length - 3) + '</span><span class="pt"><b>' + T('و' + (p.items.length - 3) + ' دروس كمان', 'and ' +
+        (p.items.length - 3) + ' more') + '</b><small>' + T('شوف الخطة كلها', 'See the whole plan') + '</small></span>' +
+        '<span class="pc">' + ic('arrow', 14) + '</span></div>';
+      body += '</div>';
+      body += '<div class="pact"><button class="main" onclick="les(' + p.items[0][0] + ',' + p.items[0][1] + ',' +
+        p.items[0][2] + ')">' + ic('play', 15) + ' ' + T('ابدأ أول درس', 'Start the first lesson') + '</button>' +
+        '<button class="gh" onclick="planner()">' + T('الخطة', 'Plan') + '</button></div>';
+    } else {
+      body += '<div class="pact"><button class="main" onclick="goSubjects()">' + T('اختار مادة', 'Pick a subject') +
+        '</button><button class="gh" onclick="planner()">' + T('حدد خطة', 'Set a plan') + '</button></div>';
+    }
+    return '<section class="yn-plan">' + head + body + '</section>';
+  }
+
+  /* ============ ٣) مراجعة سريعة ============ */
+  function reviewPicks() {
+    var doneAt = ls('yn_doneat', {}) || {};
+    var done = [];
+    try { var dm = doneMap(); done = Object.keys(dm).filter(function (k) { return dm[k]; }); } catch (e) { done = []; }
+    if (!done.length) return { items: [], lessons: [] };
+    var now = Date.now(), old = [], fresh = [];
+    for (var i = 0; i < done.length; i++) {
+      var t = doneAt[done[i]] || 0;
+      if (!t || (now - t) > 2 * 86400000) old.push(done[i]); else fresh.push(done[i]);
+    }
+    var src = old.length ? old : fresh;
+    src.sort(function () { return Math.random() - .5; });
+    var items = [], lessons = [], used = {};
+    for (var n = 0; n < src.length && items.length < 5; n++) {
+      var k = src[n].split('-'), i0 = +k[0], j0 = +k[1], k0 = +k[2];
+      if (isNaN(i0) || !S[i0] || !S[i0].u[j0] || !S[i0].u[j0].l[k0]) continue;
+      var qs = [];
+      try { qs = qsOf(i0, j0, k0); } catch (e) { qs = []; }
+      if (!qs.length) continue;
+      var pickQ = qs.slice().sort(function () { return Math.random() - .5; }).slice(0, Math.max(1, 5 - items.length));
+      for (var z = 0; z < pickQ.length; z++) { items.push({ q: pickQ[z], i: i0, j: j0, k: k0 }); }
+      lessons.push({ i: i0, j: j0, k: k0, n: pickQ.length });
+      if (items.length >= 5) break;
+    }
+    return { items: items, lessons: lessons };
+  }
+  function qsOf(i, j, k) {
+    if (typeof qs === 'function') return qs(i, j, k);
+    var l = S[i].u[j].l[k];
+    return (l && l[2]) ? l[2] : [];
+  }
+  function reviewPage() {
+    if (needLogin()) return;
+    var r = reviewPicks();
+    window.at('review', []); window.vnav(17);
+    var head = '<div class="v-back" onclick="home()">' + ic('arrow', 15) + ' ' + T('الرئيسية', 'Home') + '</div>' +
+      '<h1 class="v-h1">' + ic('pencil', 21) + ' ' + T('مراجعة سريعة', 'Quick review') + '</h1>';
+    if (!r.items.length) {
+      A.innerHTML = head + '<div class="yn-empty"><b>' + T('لسه مفيش دروس خلصتها', 'No finished lessons yet') + '</b><br>' +
+        T('أول ما تخلّص درس، هنجهزلك هنا ٥ أسئلة منه تراجعها بعد كام يوم.', 'Once you finish a lesson, 5 questions from it will show up here for review in a few days.') +
+        '</div><div class="v-btns"><button class="v-btn" onclick="goSubjects()">' + T('ابدأ مذاكرة', 'Start studying') + '</button></div>';
+      window.scrollTo(0, 0);
+      return;
+    }
+    var list = [];
+    for (var i = 0; i < r.items.length; i++) list.push(r.items[i].q);
+    var labels = [];
+    for (var j = 0; j < r.items.length; j++) labels.push(r.items[j]);
+    window.CURQ = { kind: 'quiz', s: r.items[0].i };
+    var qh = '';
+    for (var n = 0; n < list.length; n++) {
+      var q = list[n], o = sh([q[1], q[2], q[3]].filter(Boolean)), opts = '';
+      for (var m = 0; m < o.length; m++) {
+        var x = o[m];
+        opts += '<div class="v-opt" data-c="' + ((x === q[1]) ? 1 : 0) + '" onclick="pick(this)"><span class="v-k"></span><span>' + x + '</span></div>';
+      }
+      var src = labels[n], s = S[src.i];
+      qh += '<div class="v-q"><div class="v-qn"><span class="v-qnum">' + (n + 1) + '</span><span dir="auto">' + q[0] + '</span></div>' +
+        '<div class="v-qsrc">' + X.subjImg(src.i, '') + esc(subTitle(s)) + ' · <bdi>' + esc(s.u[src.j].l[src.k][0]) + '</bdi></div>' +
+        opts + '</div>';
+    }
+    A.innerHTML = head + '<p class="v-note">' + T('٥ أسئلة من دروس خلّصتها قبل كده — عشان متنساهاش.',
+      '5 questions from lessons you finished earlier, so you do not forget them.') + '</p>' +
+      qh + '<div class="v-n" id="sc"></div>' +
+      '<div class="v-btns" style="margin-top:14px"><button class="v-btn gh" onclick="reviewPage()">' + ic('refresh', 16) + ' ' +
+      T('مراجعة تانية', 'Another review') + '</button><button class="v-btn" onclick="home()">' + T('خلصت', 'Done') + '</button></div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ============ ٤) تنزيل فيديوهات مادة ============ */
+  function vidsOfSubject(i) {
+    var out = [];
+    try {
+      for (var key in LV) {
+        if (!LV.hasOwnProperty(key)) continue;
+        var p = String(key).split('-');
+        if (parseInt(p[0], 10) !== i) continue;
+        if (LV[key] && LV[key].f) out.push(LV[key].f);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function dlState() { return ls('yn_dl', {}) || {}; }
+  function dlMark(i, n, total) { var d = dlState(); d[i] = { n: n, t: total, at: Date.now() }; lsSet('yn_dl', d); }
+  function dlCacheName() { return 'yn-videos'; }
+  function subjectDlHTML(i) {
+    var files = vidsOfSubject(i);
+    if (!files.length) return '';
+    var st = dlState()[i] || { n: 0, t: files.length };
+    var full = st.n >= files.length;
+    return '<div class="yn-dl' + (full ? ' ok' : '') + '" id="yndl' + i + '">' +
+      '<div class="dh"><span class="di">' + ic(full ? 'checkc' : 'download', 18) + '</span>' +
+      '<span class="dt"><b>' + esc(subTitle(S[i])) + '</b>' +
+      '<small>' + files.length + ' ' + T('فيديو', 'videos') + (full ? ' · ' + T('محمّلة وتشتغل أوفلاين', 'saved and work offline') : ' · ' + T('تتفرج عليها من غير نت بعد التنزيل', 'watch them without a connection')) + '</small></span>' +
+      '<button class="v-btn' + (full ? ' gh' : '') + '" style="min-width:0;padding:9px 12px;min-height:38px" ' +
+      'onclick="YNDL.run(' + i + ')" id="yndlb' + i + '">' + (full ? T('مسح', 'Delete') : T('نزّل', 'Download')) + '</button></div>' +
+      ((st.n > 0 || YNDL.running[i])
+        ? '<div class="dbar"><i id="yndlbar' + i + '" style="width:' + Math.round((st.n / files.length) * 100) + '%"></i></div>' +
+          '<div class="dfoot"><span id="yndlst' + i + '">' + st.n + '/' + files.length + ' ' + T('فيديو', 'videos') +
+          '</span><span id="yndlsp' + i + '"></span></div>'
+        : '') + '</div>';
+  }
+  var YNDL = {
+    running: {},
+    run: function (i) {
+      var files = vidsOfSubject(i);
+      if (!files.length) return;
+      var st = dlState()[i] || { n: 0, t: files.length };
+      if (st.n >= files.length) { YNDL.clear(i); return; }
+      if (!('caches' in window)) { toast(T('المتصفح ده مش بيدعم التنزيل', 'This browser does not support downloads')); return; }
+      if (YNDL.running[i]) return;
+      YNDL.running[i] = true;
+      var bar = document.getElementById('yndlbar' + i), lab = document.getElementById('yndlst' + i),
+        btn = document.getElementById('yndlb' + i), sp = document.getElementById('yndlsp' + i);
+      if (btn) { btn.textContent = T('وقف', 'Stop'); }
+      var done = st.n, bytes = 0, stopped = false, cache = null;
+      YNDL.stop = function () { stopped = true; };
+      if (btn) btn.onclick = function () { stopped = true; btn.textContent = T('بيوقف…', 'Stopping…'); };
+      var base = location.href.replace(/[^/]*$/, '');
+      caches.open(dlCacheName()).then(function (c) {
+        cache = c;
+        var idx = 0;
+        function next() {
+          if (stopped || idx >= files.length) return finish();
+          var url = new URL('videos/' + files[idx], base).href;
+          cache.match(url).then(function (hit) {
+            if (hit) { idx++; return next(); }
+            return fetch(url, { cache: 'reload' }).then(function (res) {
+              if (!res || !res.ok) throw new Error('http');
+              var len = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+              return cache.put(url, res.clone()).then(function () {
+                done++; bytes += len; idx++;
+                if (bar) bar.style.width = Math.round((done / files.length) * 100) + '%';
+                if (lab) lab.textContent = done + '/' + files.length + ' ' + T('فيديو', 'videos');
+                if (sp) sp.textContent = bytes ? (Math.round(bytes / 104857.6) / 10) + ' MB' : '';
+                dlMark(i, done, files.length);
+                return next();
+              });
+            });
+          }).catch(function () { idx++; return next(); });
+        }
+        next();
+      }).catch(function () { finish(); });
+
+      function finish() {
+        YNDL.running[i] = false;
+        if (btn) { btn.textContent = T('نزّل', 'Download'); btn.onclick = function () { YNDL.run(i); }; }
+        if (lab) lab.textContent = done + '/' + files.length + ' ' + T('فيديو', 'videos');
+        if (stopped) toast(T('وقف التنزيل — ' + done + ' فيديو محفوظ', 'Stopped. ' + done + ' videos saved'));
+        else if (done >= files.length) { toast(T('خلص التنزيل — الفيديوهات بتشتغل من غير نت', 'All videos saved and work offline')); YNDL.repaint(i); }
+        else toast(T('نزل ' + done + ' فيديو. جرّب تاني لو في نت.', 'Saved ' + done + ' videos. Try again when online.'));
+      }
+    },
+    repaint: function (i) {
+      var el = document.getElementById('yndl' + i); if (!el) return;
+      var box = document.createElement('div'); box.innerHTML = subjectDlHTML(i);
+      el.parentNode.replaceChild(box.firstChild, el);
+    },
+    clear: function (i) {
+      if (!('caches' in window)) return;
+      var files = vidsOfSubject(i), base = location.href.replace(/[^/]*$/, '');
+      caches.open(dlCacheName()).then(function (c) {
+        return Promise.all(files.map(function (f) { return c.delete(new URL('videos/' + f, base).href).catch(function () {}); }));
+      }).then(function () {
+        var d = dlState(); delete d[i]; lsSet('yn_dl', d);
+        YNDL.repaint(i); toast(T('اتمسحت فيديوهات المادة', 'Videos deleted'));
+      });
+    }
+  };
+  window.YNDL = YNDL;
+
+  /* ============ ٥) بحث في كل الدروس ============ */
+  var SIDX = null;
+  function normAr(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/گ/g, 'ك');
+  }
+  function stripHTML(h) { return String(h || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function buildIndex() {
+    if (SIDX) return SIDX;
+    SIDX = [];
+    for (var i = 0; i < S.length; i++) {
+      var s = S[i];
+      for (var j = 0; j < s.u.length; j++) {
+        var u = s.u[j];
+        for (var k = 0; k < u.l.length; k++) {
+          var l = u.l[k];
+          var title = String(l[0] || ''), sum = stripHTML(l[1] || '');
+          var qtxt = '';
+          try {
+            var qq = qsOf(i, j, k);
+            for (var z = 0; z < qq.length; z++) qtxt += ' ' + stripHTML(qq[z][0] || '');
+          } catch (e) {}
+          var ctx = subTitle(s) + ' ' + u.n;
+          SIDX.push({ i: i, j: j, k: k, t: title, s: sum, q: qtxt, ctx: ctx, nt: normAr(title), ns: normAr(sum),
+            nq: normAr(qtxt), nc: normAr(ctx) });
+        }
+      }
+    }
+    return SIDX;
+  }
+  function searchRun(query) {
+    var idx = buildIndex(), toks = normAr(query).split(/\s+/).filter(function (x) { return x.length > 0; });
+    if (!toks.length) return [];
+    var out = [];
+    for (var n = 0; n < idx.length; n++) {
+      var e = idx[n], score = 0, ok = true;
+      for (var m = 0; m < toks.length; m++) {
+        var t = toks[m], hit = 0;
+        if (e.nt.indexOf(t) >= 0) hit += 8;
+        if (e.nc.indexOf(t) >= 0) hit += 4;
+        if (e.ns.indexOf(t) >= 0) hit += 2;
+        if (e.nq.indexOf(t) >= 0) hit += 1;
+        if (!hit) { ok = false; break; }
+        score += hit;
+      }
+      if (!ok) continue;
+      out.push({ e: e, score: score });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out.slice(0, 40);
+  }
+  function highlight(text, query) {
+    var raw = String(text || '');
+    var toks = normAr(query).split(/\s+/).filter(Boolean);
+    if (!toks.length) return esc(raw);
+    var out = '', i = 0, lower = normAr(raw);
+    /* تظليل بسيط: أول ظهور لكل كلمة في النص المطبّع */
+    var marks = [];
+    for (var t = 0; t < toks.length; t++) {
+      var pos = lower.indexOf(toks[t]);
+      if (pos >= 0) marks.push([pos, pos + toks[t].length]);
+    }
+    marks.sort(function (a, b) { return a[0] - b[0]; });
+    for (var m = 0; m < marks.length; m++) {
+      if (marks[m][0] < i) continue;
+      out += esc(raw.slice(i, marks[m][0])) + '<mark>' + esc(raw.slice(marks[m][0], marks[m][1])) + '</mark>';
+      i = marks[m][1];
+    }
+    out += esc(raw.slice(i));
+    return out;
+  }
+  function snippet(e, query) {
+    var sum = e.s || '';
+    if (!sum) return '';
+    var toks = normAr(query).split(/\s+/).filter(Boolean), pos = -1;
+    for (var i = 0; i < toks.length; i++) { var p = normAr(sum).indexOf(toks[i]); if (p >= 0) { pos = p; break; } }
+    if (pos < 0) return sum.slice(0, 110);
+    var start = Math.max(0, pos - 45);
+    return (start > 0 ? '…' : '') + sum.slice(start, start + 130);
+  }
+  function searchPage(q) {
+    if (needLogin()) return;
+    window.at('search', [q || '']); window.vnav(16);
+    A.innerHTML = '<div class="v-back" onclick="home()">' + ic('arrow', 15) + ' ' + T('الرئيسية', 'Home') + '</div>' +
+      '<h1 class="v-h1">' + ic('search', 21) + ' ' + T('بحث في كل الدروس', 'Search all lessons') + '</h1>' +
+      '<div class="yn-search"><span class="si">' + ic('search', 18) + '</span>' +
+      '<input id="ynq" type="search" autocomplete="off" placeholder="' + T('اكتب كلمة… مثلاً: النسبة والتناسب', 'Type a word… e.g. ratio') + '" value="' + esc(q || '') + '">' +
+      '<button class="sx" type="button" aria-label="' + T('مسح', 'Clear') + '" onclick="YNSearch.clear()">' + ic('close', 14) + '</button></div>' +
+      '<div id="ynres" class="yn-res"></div>';
+    var inp = document.getElementById('ynq');
+    inp.addEventListener('input', function () { YNSearch.go(this.value); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
+    window.scrollTo(0, 0);
+    if (q) { YNSearch.go(q); } else { setTimeout(function () { try { inp.focus(); } catch (e) {} }, 250); YNSearch.hint(); }
+  }
+  var YNSearch = {
+    timer: null,
+    go: function (q) {
+      clearTimeout(YNSearch.timer);
+      YNSearch.timer = setTimeout(function () { YNSearch.render(q); }, 120);
+    },
+    hint: function () {
+      var box = document.getElementById('ynres'); if (!box) return;
+      var idx = buildIndex(), total = idx.length;
+      box.innerHTML = '<div class="yn-empty"><b>' + T('دوّر في ' + total + ' درس', 'Search ' + total + ' lessons') + '</b><br>' +
+        T('اكتب أي كلمة من عنوان درس أو من الملخص أو من الأسئلة، وهتلاقي الدرس على طول.',
+          'Type any word from a lesson title, its summary or its questions and you will find the lesson.') + '</div>';
+    },
+    clear: function () {
+      var i = document.getElementById('ynq'); if (i) { i.value = ''; i.focus(); }
+      YNSearch.hint();
+    },
+    render: function (q) {
+      var box = document.getElementById('ynres'); if (!box) return;
+      q = String(q || '').trim();
+      if (q.length < 2) { YNSearch.hint(); return; }
+      var res = searchRun(q);
+      if (!res.length) {
+        box.innerHTML = '<div class="yn-empty"><b>' + T('مفيش نتايج', 'No results') + '</b><br>' +
+          T('جرّب كلمة أقصر أو كلمة تانية.', 'Try a shorter or different word.') + '</div>';
+        return;
+      }
+      var h = '<div class="v-crumb" style="margin:2px 0 4px">' + res.length + ' ' + T('نتيجة', 'results') + '</div>';
+      for (var n = 0; n < res.length; n++) {
+        var e = res[n].e, s = S[e.i];
+        h += '<div class="ritem" onclick="les(' + e.i + ',' + e.j + ',' + e.k + ')">' +
+          '<div class="rtop">' + X.subjImg(e.i, '') + '<span>' + esc(subTitle(s)) + '</span><span>·</span>' +
+          '<bdi>' + esc(s.u[e.j].n) + '</bdi>' + (DONE[e.i + '-' + e.j + '-' + e.k] ? '<span class="yn-tag">' +
+          T('خلصته', 'done') + '</span>' : '') + '</div>' +
+          '<div class="rttl" dir="auto">' + highlight(e.t, q) + '</div>' +
+          (e.s ? '<div class="rsnip" dir="auto">' + highlight(snippet(e, q), q) + '</div>' : '') + '</div>';
+      }
+      box.innerHTML = h;
+    }
+  };
+  window.YNSearch = YNSearch;
+
+  /* ============ واجهات عامة ============ */
+  window.leaderboardPage = leaderboardPage;
+  window.reviewPage = reviewPage;
+  window.searchPage = searchPage;
+  window.YN31F = {
+    planTodayHTML: planTodayHTML, subjectDlHTML: subjectDlHTML, weekKey: weekKey, weekAdd: weekAdd, weekSub: weekSub,
+    weekCount: weekCount, boardWrite: boardWrite, vidsOfSubject: vidsOfSubject, buildIndex: buildIndex
+  };
+
+  /* صفحات الراوتر */
+  try {
+    PAGES.leaderboard = leaderboardPage; PAGES.review = reviewPage; PAGES.search = searchPage;
+  } catch (e) {}
+})();
+
+/* ================= v31 — صفحة التعريف والربط النهائي ================= */
+(function () {
+  'use strict';
+  var X = window.YN31, ic = X.ic, T = window.T, esc = X.esc, ls = X.ls, lsSet = X.lsSet;
+  var A = document.getElementById('app');
+  var SKIP_LANDING = false;
+
+  /* ---------------- إحصائيات البرنامج ---------------- */
+  function stats() {
+    var subs = 0, lessons = 0, qs = 0, vids = 0;
+    try {
+      subs = S.length;
+      for (var i = 0; i < S.length; i++) for (var j = 0; j < S[i].u.length; j++) {
+        lessons += S[i].u[j].l.length;
+        for (var k = 0; k < S[i].u[j].l.length; k++) qs += (S[i].u[j].l[k][2] || []).length;
+      }
+      vids = Object.keys(LV || {}).length;
+    } catch (e) {}
+    return { subs: subs, lessons: lessons, qs: qs, vids: vids };
+  }
+  function num(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function n2(n) { return (typeof LANG !== 'undefined' && LANG === 'en') ? String(n) : num(n); }
+
+  /* ---------------- صفحة التعريف ---------------- */
+  function shot(src, cap) {
+    return '<figure><img src="' + src + '" alt="" loading="lazy" ' +
+      'onerror="this.closest(\'figure\').style.display=\'none\'"><figcaption>' + esc(cap) + '</figcaption></figure>';
+  }
+  function landingHTML() {
+    var st = stats();
+    var logo = (window.ART && ART.logo) || '';
+    var feats = [
+      ['book', T('كل المنهج في مكان واحد', 'The whole curriculum in one place'),
+        T('٩ مواد، وكل درس بملخص وأسئلة وصفحات الكتاب.', '9 subjects, every lesson with a summary, questions and the book pages.')],
+      ['video', T('فيديو شرح لكل درس', 'A video for every lesson'),
+        T('فيديوهات قصيرة تشرح الدرس خطوة بخطوة، وتنزّلها وتتفرج عليها من غير نت.', 'Short videos that explain each lesson, downloadable to watch offline.')],
+      ['quiz', T('امتحانات وتصحيح فوري', 'Exams with instant marking'),
+        T('أسئلة على كل درس وامتحان لكل وحدة، والتصحيح في نفس اللحظة.', 'Questions on every lesson and a unit exam, marked the moment you answer.')],
+      ['cloud', T('تقدّمك محفوظ على حسابك', 'Your progress saved to your account'),
+        T('سجّل بحساب جوجل، وتفتح البرنامج من أي جهاز وتلاقي شغلك زي ما هو.', 'Sign in with Google and open the app on any device with your work intact.')],
+      ['wifi', T('يشتغل من غير نت', 'Works without a connection'),
+        T('بعد أول فتحة، الدروس والملخصات وصفحات الكتاب تشتغل أوفلاين.', 'After the first open, lessons, summaries and book pages work offline.')],
+      ['trophy', T('ترتيب وشارات', 'Leaderboard and badges'),
+        T('شوف مين خلّص أكتر دروس الأسبوع، واجمع شارات جنب اسمك.', 'See who finished the most lessons this week and collect badges next to your name.')]
+    ];
+    var fh = '';
+    for (var i = 0; i < feats.length; i++) {
+      fh += '<div class="lf"><div class="fi">' + ic(feats[i][0], 20) + '</div><b>' + feats[i][1] + '</b><small>' +
+        feats[i][2] + '</small></div>';
+    }
+    var steps = [
+      [T('سجّل بحساب جوجل', 'Sign in with Google'), T('بضغطة واحدة، من غير كلمة سر جديدة.', 'One tap, no new password.')],
+      [T('صاحب البرنامج يوافق', 'The owner approves you'), T('أول مرة بس، وبعدها البرنامج بيفتح لوحده.', 'Just the first time; after that it opens by itself.')],
+      [T('ابدأ مذاكرة', 'Start studying'), T('اختار مادة، ذاكر الدرس، امتحن نفسك، وتابع تقدّمك.', 'Pick a subject, study the lesson, test yourself, watch your progress.')]
+    ];
+    var sh = '';
+    for (var s = 0; s < steps.length; s++) {
+      sh += '<div class="lstep"><div class="sn2">' + (s + 1) + '</div><b>' + steps[s][0] + '</b><small>' +
+        steps[s][1] + '</small></div>';
+    }
+    return '<div class="yn-land">' +
+      '<div class="ltop"><img src="' + logo + '" alt=""><div class="ln"><b>' + T('يلا نذاكر', 'Yalla Nezaker') +
+      '</b><small>' + T('منصة مذاكرة لطلابنا', 'A study platform for our students') + '</small></div>' +
+      '<button class="v-btn gh" style="min-width:0;padding:9px 14px;min-height:38px" onclick="YNL.start()">' +
+      T('دخول', 'Sign in') + '</button></div>' +
+
+      '<section class="lhero"><div class="lh"><span class="leyebrow">' + ic('sparkle', 13) + ' ' +
+      T('ذاكر · راجع · امتحن', 'learn · revise · test') + '</span>' +
+      '<h1>' + T('كل المنهج في مكان واحد، ومذاكرتك بقت أسهل', 'The whole curriculum in one place, studying made simpler') + '</h1>' +
+      '<p>' + T('يلا نذاكر بيجمع لك الدروس والملخصات وفيديوهات الشرح والامتحانات في برنامج واحد — ' +
+        'بيتابع تقدّمك، ويحفظه على حسابك، ويشتغل حتى من غير نت.',
+        'Yalla Nezaker brings lessons, summaries, explanation videos and exams into one app. It tracks your progress, ' +
+        'saves it to your account, and keeps working even offline.') + '</p>' +
+      '<div class="lcta"><button class="main" onclick="YNL.start()">' + ic('play', 17) + ' ' +
+      T('ابدأ دلوقتي', 'Start now') + '</button>' +
+      '<a class="gh" href="yalla-nezaker.apk" download>' + ic('download', 17) + ' ' +
+      T('نزّل التطبيق', 'Get the app') + '</a></div>' +
+      '<div class="lshots">' + shot('assets/shot-home.webp', T('الرئيسية', 'Home')) +
+      shot('assets/shot-lesson.webp', T('الدرس', 'Lesson')) + shot('assets/shot-quiz.webp', T('الامتحان', 'Exam')) + '</div>' +
+      '</div></section>' +
+
+      '<div class="lfeat">' + fh + '</div>' +
+
+      '<section class="lsec"><h2>' + ic('list', 19) + ' ' + T('إزاي تبدأ', 'How to start') + '</h2>' +
+      '<div class="lsteps">' + sh + '</div></section>' +
+
+      '<section class="lsec"><h2>' + ic('chart', 19) + ' ' + T('البرنامج بالأرقام', 'The app in numbers') + '</h2>' +
+      '<div class="lfeat four">' +
+      '<div class="lf"><div class="fi">' + ic('book', 20) + '</div><b>' + n2(st.subs) + ' ' + T('مواد', 'subjects') +
+      '</b><small>' + T('رياضيات، كيمياء، عربي، إنجليزي، دين، وطني، تكنولوجيا، ألماني، وتركيب الجبس.',
+        'Maths, chemistry, Arabic, English, religion, civics, ICT, German and plasterwork.') + '</small></div>' +
+      '<div class="lf"><div class="fi">' + ic('file', 20) + '</div><b>' + n2(st.lessons) + ' ' + T('درس', 'lessons') +
+      '</b><small>' + T('كل درس بملخص وأسئلة وصفحات من الكتاب.', 'Each lesson with a summary, questions and book pages.') + '</small></div>' +
+      '<div class="lf"><div class="fi">' + ic('video', 20) + '</div><b>' + n2(st.vids) + ' ' + T('فيديو شرح', 'explanation videos') +
+      '</b><small>' + T('شرح مبسّط لكل درس، بيتفرج عليه في البرنامج.', 'A simple explanation of every lesson, right in the app.') + '</small></div>' +
+      '<div class="lf"><div class="fi">' + ic('quiz', 20) + '</div><b>' + n2(st.qs) + ' ' + T('سؤال', 'questions') +
+      '</b><small>' + T('أسئلة على الدروس وامتحانات على الوحدات.', 'Lesson questions and unit exams.') + '</small></div>' +
+      '</div></section>' +
+
+      '<div class="lfoot"><span>© 2025 - 2026 · ' + T('يلا نذاكر', 'Yalla Nezaker') + '</span>' +
+      '<span>' + T('لو محتاج مساعدة: ', 'Need help? ') +
+      '<a href="https://wa.me/201065072820" target="_blank" rel="noopener">' + T('كلّمنا على واتساب', 'WhatsApp us') + '</a></span></div>' +
+      '</div>';
+  }
+
+  function landingPage() {
+    try { window.at('landing', []); } catch (e) {}
+    var n = document.querySelector('.v-nav'); if (n) n.style.display = 'none';
+    A.innerHTML = landingHTML();
+    try { X.iconize(A); } catch (e) {}
+    try { X.animate(); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  window.YNL = {
+    start: function () { SKIP_LANDING = true; try { window.authPage('login'); } catch (e) {} },
+    home: function () { SKIP_LANDING = false; landingPage(); },
+    landing: landingPage
+  };
+
+  /* ---------------- الرئيسية: خطة النهاردة + بحث + ترتيب مصغّر ---------------- */
+  function searchBoxHTML() {
+    return '<div class="yn-search" role="button" tabindex="0" onclick="searchPage()" ' +
+      'onkeydown="if(event.key===\'Enter\')searchPage()">' +
+      '<span class="si">' + ic('search', 18) + '</span>' +
+      '<input readonly placeholder="' + T('دوّر على أي درس أو كلمة في المنهج…', 'Search any lesson or word…') + '" ' +
+      'aria-label="' + T('بحث في الدروس', 'Search lessons') + '"></div>';
+  }
+  function decorateHome() {
+    if (!document.querySelector('.yn-page')) return;
+    var banner = document.querySelector('.yn-banner');
+    if (banner && !document.getElementById('ynplan')) {
+      try {
+        banner.insertAdjacentHTML('afterend', '<div id="ynplan">' + window.YN31F.planTodayHTML() + '</div>' +
+          '<div id="ynsearch">' + searchBoxHTML() + '</div>');
+      } catch (e) {}
+    }
+    miniBoard();
+  }
+  var miniTried = 0;
+  function miniBoard() {
+    var side = document.querySelector('.yn-side');
+    if (!side || document.getElementById('ynminib')) return;
+    var se = (typeof SESSION !== 'undefined') ? SESSION : null;
+    if (!se || se === 'guest') return;
+    var box = document.createElement('div');
+    box.className = 'yn-box'; box.id = 'ynminib';
+    box.innerHTML = '<h3>' + ic('trophy', 15) + ' ' + T('ترتيب الأسبوع', 'This week') + '</h3>' +
+      '<div id="ynminibb" style="font-size:11.5px;color:var(--v-mut)">' + T('بيحمّل…', 'Loading…') + '</div>';
+    var act = side.querySelector('.yn-actbox');
+    if (act && act.parentNode) act.parentNode.insertBefore(box, act.nextSibling);
+    else side.appendChild(box);
+    var db = null, u = null;
+    try { db = (typeof firebase !== 'undefined' && firebase.apps.length) ? firebase.firestore() : null; u = firebase.auth().currentUser; } catch (e) {}
+    if (!db || !u) { box.parentNode.removeChild(box); return; }
+    db.collection('board').where('weekKey', '==', window.YN31F.weekKey()).limit(100).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (d) { var x = d.data() || {}; rows.push({ n: parseInt(x.n, 10) || 0, name: x.name || '', me: d.id === u.uid }); });
+      rows.sort(function (a, b) { return b.n - a.n; });
+      var mine = 0; for (var i = 0; i < rows.length; i++) if (rows[i].me) mine = i + 1;
+      var h = '';
+      for (var k = 0; k < Math.min(3, rows.length); k++) {
+        h += '<div class="yn-lb" style="margin-bottom:6px"><div class="lrow" style="padding:7px 8px">' +
+          '<span class="lrank">' + (k + 1) + '</span><span class="lnm"><b>' + esc(rows[k].name || T('طالب', 'Student')) +
+          '</b><small>' + rows[k].n + ' ' + T('درس', 'lessons') + '</small></span></div></div>';
+      }
+      if (!rows.length) h = '<div style="font-size:11px">' + T('لسه محدش سجّل دروس الأسبوع ده', 'Nobody logged lessons this week yet') + '</div>';
+      if (mine) h += '<div style="font-size:10.5px;margin-top:6px;color:var(--v-brand);font-weight:700">' +
+        T('إنت رقم ' + mine + ' الأسبوع ده', 'You are #' + mine + ' this week') + '</div>';
+      h += '<button class="v-btn gh" style="width:100%;margin-top:8px;min-height:34px;padding:7px 10px;font-size:11px" ' +
+        'onclick="leaderboardPage()">' + T('شوف الترتيب كله', 'See the full leaderboard') + '</button>';
+      var b = document.getElementById('ynminibb'); if (b) { b.innerHTML = h; try { X.iconize(b); } catch (e) {} }
+    }).catch(function () { if (box.parentNode) box.parentNode.removeChild(box); });
+  }
+
+  /* ---------------- فيديوهات الشرح: تنزيل المادة ---------------- */
+  function decorateVideos() {
+    if (document.getElementById('yndlbox')) return;
+    var subs = [];
+    for (var i = 0; i < S.length; i++) { if (window.YN31F.vidsOfSubject(i).length) subs.push(i); }
+    if (!subs.length) return;
+    var rows = '';
+    for (var k = 0; k < subs.length; k++) rows += window.YN31F.subjectDlHTML(subs[k]);
+    var box = '<div class="setbox" id="yndlbox"><h3>' + ic('download', 17) + ' ' +
+      T('نزّل فيديوهات مادة للأوفلاين', "Download a subject's videos for offline") + '</h3>' +
+      '<p class="n" style="margin:0 0 10px">' + T('دوسة واحدة تنزّل كل فيديوهات المادة، وبعدها تتفرج عليها من غير نت.',
+        'One tap saves every video of a subject, then you can watch them with no connection.') + '</p>' +
+      '<div class="yndlgrid">' + rows + '</div></div>';
+    var h1 = A.querySelector('.v-h1');
+    if (h1 && h1.parentNode) h1.insertAdjacentHTML('afterend', box);
+    else A.insertAdjacentHTML('afterbegin', box);
+    try { X.iconize(document.getElementById('yndlbox')); } catch (e) {}
+  }
+
+  /* ---------------- ربط الدوال الموجودة ---------------- */
+  function hookToggles() {
+    ['done', 'planDone', 'donePrev'].forEach(function (name) {
+      var orig = window[name];
+      if (typeof orig !== 'function' || orig.__v31) return;
+      var w = function (i, j, k) {
+        var key = i + '-' + j + '-' + k, was = false;
+        try { was = !!DONE[key]; } catch (e) {}
+        var r = orig.apply(null, arguments);
+        var now = false;
+        try { now = !!DONE[key]; } catch (e) {}
+        try {
+          if (!was && now) {
+            var d = ls('yn_doneat', {}) || {}; d[key] = Date.now();
+            var ks = Object.keys(d); if (ks.length > 600) { ks.sort(); for (var z = 0; z < ks.length - 600; z++) delete d[ks[z]]; }
+            lsSet('yn_doneat', d);
+            window.YN31F.weekAdd(key);
+          } else if (was && !now) {
+            window.YN31F.weekSub(key);
+          }
+        } catch (e) {}
+        return r;
+      };
+      w.__v31 = 1;
+      window[name] = w;
+    });
+  }
+
+  var _home = window.home;
+  window.home = function () {
+    var r = _home.apply(null, arguments);
+    try { decorateHome(); } catch (e) {}
+    try { X.iconize(A); } catch (e) {}
+    return r;
+  };
+  var _videos = window.videosPage;
+  window.videosPage = function () {
+    var r = _videos.apply(null, arguments);
+    try { decorateVideos(); } catch (e) {}
+    return r;
+  };
+  var _authPage = window.authPage;
+  window.authPage = function (mode) {
+    var has = false; try { has = !!SESSION; } catch (e) {}
+    if (!has && !SKIP_LANDING) { landingPage(); return; }
+    _authPage.apply(null, arguments);
+    try { addBackToLanding(); X.iconize(A); } catch (e) {}
+  };
+  function addBackToLanding() {
+    if (document.getElementById('ynbackland')) return;
+    var auth = A.querySelector('.auth'); if (!auth) return;
+    var b = document.createElement('button');
+    b.id = 'ynbackland'; b.type = 'button'; b.className = 'v-btn gh';
+    b.style.cssText = 'width:100%;margin-top:12px;min-height:42px';
+    b.innerHTML = ic('arrow', 15) + ' ' + T('تعرّف على البرنامج', 'About the app');
+    b.onclick = function () { SKIP_LANDING = false; landingPage(); };
+    auth.appendChild(b);
+  }
+  var _signOut = window.signOut;
+  window.signOut = function () { SKIP_LANDING = false; return _signOut.apply(null, arguments); };
+
+  /* ---------------- المراقبة والتشغيل ---------------- */
+  var busy = false, deb = null;
+  function afterRender() {
+    if (busy) return;
+    busy = true;
+    try { X.iconize(A); } catch (e) {}
+    try { X.animate(); } catch (e) {}
+    busy = false;
+  }
+  function observe() {
+    if (!window.MutationObserver || !A) return;
+    new MutationObserver(function (muts) {
+      var rel = false;
+      for (var i = 0; i < muts.length; i++) if (muts[i].addedNodes && muts[i].addedNodes.length) { rel = true; break; }
+      if (!rel) return;
+      clearTimeout(deb);
+      deb = setTimeout(afterRender, 40);
+    }).observe(A, { childList: true });
+  }
+  function watchWidth() {
+    try {
+      var mq = window.matchMedia('(max-width:899px)');
+      var fn = function () { try { X.buildNav(); } catch (e) {} };
+      if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn);
+    } catch (e) {}
+  }
+
+  function early() {
+    try { X.buildNav(); } catch (e) {}
+    try { X.iconize(document.body); } catch (e) {}
+    try { X.animate(); } catch (e) {}
+  }
+  function init() {
+    try { window.YNSplash && YNSplash.up(); } catch (e) {}
+    setTimeout(function () { try { window.YNSplash && YNSplash.hide(); } catch (e) {} }, 650);
+    try { X.buildNav(); } catch (e) {}
+    try { X.iconize(document.body); } catch (e) {}
+    hookToggles();
+    observe();
+    watchWidth();
+    var has = false; try { has = !!SESSION; } catch (e) {}
+    if (!has) { try { window.authPage('login'); } catch (e) {} }
+    else { try { window.YN31F.boardWrite(); } catch (e) {} }
+  }
+  early();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body></html>
