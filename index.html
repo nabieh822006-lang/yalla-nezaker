@@ -4822,6 +4822,46 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
 :root{color-scheme:light}
 select[onchange*="setTheme"]{display:none!important}
 div:has(> select[onchange*="setTheme"]){display:none!important}
+/* v38 — خانة «مراجعة» */
+.ynrev-list{display:grid;gap:12px;margin-top:14px}
+.ynrev-card{background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:.15s}
+.ynrev-card:hover{border-color:#B9C7DA;transform:translateY(-1px)}
+.ynrev-card.soon{opacity:.62;cursor:default}
+.rc-h b{font-family:var(--yn-head);font-size:16px;display:block}
+.rc-sub{font-size:11.5px;color:var(--v-mut)}
+.rc-meta{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--v-mut)}
+.rc-exam{background:#FFF3D6;color:#7A4A00;padding:2px 8px;border-radius:999px;font-weight:700}
+.rc-soon{background:var(--v-soft);padding:2px 8px;border-radius:999px;font-weight:700}
+.ynrev-intro{background:var(--v-soft);border:1px solid var(--v-line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.9;margin:10px 0 6px}
+.ynrev-sec{margin:22px 0}
+.ynrev-sec h2{font-family:var(--yn-head);font-size:17px;margin:0 0 10px}
+.ynrev-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ynrev-terms>div{background:var(--v-card);border:1px solid var(--v-line);border-radius:12px;padding:10px 12px}
+.ynrev-terms b{display:block;direction:ltr;text-align:start;color:var(--v-brand);font-size:13.5px}
+.ynrev-terms span{font-size:12.5px;color:var(--v-mut);line-height:1.7}
+.ynrev-bond{background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:14px;margin:12px 0}
+.yb-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.yb-n{width:26px;height:26px;border-radius:9px;background:var(--v-brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 26px}
+.yb-h b{font-size:15px;display:block}
+.yb-h small{font-size:11px;color:var(--v-mut);direction:ltr;display:block}
+.yb-p{font-size:13.5px;line-height:1.95;margin:8px 0 0}
+.yb-p.ok b{color:#15803D}
+.yb-p.bad b{color:#B91C1C}
+.ynrev-tbl{overflow-x:auto}
+.ynrev-tbl table{width:100%;border-collapse:collapse;font-size:13px}
+.ynrev-tbl th,.ynrev-tbl td{border:1px solid var(--v-line);padding:8px 10px;text-align:start}
+.ynrev-tbl th{background:var(--v-soft);font-family:var(--yn-head)}
+.ynrev-ul{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:2}
+.ynq{background:var(--v-card);border:1px solid var(--v-line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.ynq b{font-size:13.5px;display:block;line-height:1.8}
+.ynq-o{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.ynq-b{text-align:start;padding:10px 12px;border-radius:11px;border:1px solid var(--v-line);background:var(--v-soft);font-size:13px;cursor:pointer;font-family:inherit;color:var(--v-ink)}
+.ynq-b.ok{background:#DCFCE7;border-color:#86EFAC;color:#14532D;font-weight:700}
+.ynq-b.no{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D;font-weight:700}
+.ynq-b.dim{opacity:.55}
+.ynq-e{margin-top:9px;font-size:12.5px;line-height:1.9;color:var(--v-ink);background:var(--v-soft);border-radius:10px;padding:8px 10px}
+.ynrev-score{margin-top:12px;font-weight:800;color:var(--v-brand);font-size:14px}
+.ynrev-foot{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 40px}
 
 </style>
 <script id="v31js">
@@ -4970,6 +5010,7 @@ div:has(> select[onchange*="setTheme"]){display:none!important}
     { k: 15, ic: 'trophy', ar: 'ترتيب الطلبة', en: 'Leaderboard', fn: 'leaderboardPage()' },
     { k: 16, ic: 'search', ar: 'بحث في الدروس', en: 'Search lessons', fn: 'searchPage()' },
     { k: 10, ic: 'video', ar: 'فيديوهات الشرح', en: 'Lesson videos', fn: 'videosPage()' },
+    { k: 18, ic: 'file', ar: 'مراجعة', en: 'Reviews', fn: 'reviewsPage()' },
     { k: 17, ic: 'pencil', ar: 'مراجعة سريعة', en: 'Quick review', fn: 'reviewPage()' },
     { k: 8, ic: 'quiz', ar: 'اختبارات سريعة', en: 'Quick quizzes', fn: 'quizzesPage()' },
     { k: 11, ic: 'room', ar: 'ذاكر مع الآخرين', en: 'Study with others', fn: 'roomPicker()' },
@@ -6069,6 +6110,207 @@ div:has(> select[onchange*="setTheme"]){display:none!important}
   }
   addTest();
   try{ new MutationObserver(addTest).observe(document.body, { childList: true, subtree: true }); }catch(e){}
+})();
+
+/* v38 — خانة «مراجعة»: قايمة مراجعات دروس + أول مراجعة (ربط الطوب – الجصاص) */
+(function(){
+  var C = { brick: '#C8795C', head: '#A85E45', joint: '#FFFFFF', line: '#8A4A33' };
+
+  function svgWrap(inner, w, h){
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:' + w + 'px;display:block;margin:6px auto" ' +
+      'role="img" aria-label="رسم توضيحي لنوع الربط">' + inner + '</svg>';
+  }
+  function brick(x, y, w, h, fill){
+    return '<rect x="' + x + '" y="' + y + '" width="' + (w - 3) + '" height="' + (h - 3) + '" rx="2.5" fill="' + fill +
+      '" stroke="' + C.line + '" stroke-width="1"/>';
+  }
+
+  /* كل الرسومات بمنظور الواجهة: الطوبة بالطول (stretcher) عرضها 44، وبالعرض (header) عرضها 22 */
+  var CLIPN = 0;
+  function bondSVG(type){
+    var W = 46, H = 20, cols = 6, rows = 6, w = cols * W + 4, h = rows * H + 4;
+    var id = 'ybclip' + (++CLIPN), inner = '', r, c;
+    for (r = 0; r < rows; r++){
+      var y = 2 + r * H;
+      if (type === 'running'){
+        var off = (r % 2) ? -W / 2 : 0;
+        for (c = -1; c <= cols; c++) inner += brick(2 + c * W + off, y, W, H, C.brick);
+      } else if (type === 'stack'){
+        for (c = 0; c < cols; c++) inner += brick(2 + c * W, y, W, H, C.brick);
+      } else if (type === 'english'){
+        var headerRow = (r % 2) === 1, bw = headerRow ? W / 2 : W;
+        for (c = 0; c * bw < cols * W; c++) inner += brick(2 + c * bw, y, bw, H, headerRow ? C.head : C.brick);
+      } else if (type === 'flemish'){
+        var pos = 0, k = 0;
+        while (pos < cols * W){
+          var wide = (k % 2) === 0, ww = wide ? W : W / 2;
+          inner += brick(2 + pos, y, ww, H, wide ? C.brick : C.head);
+          pos += ww; k++;
+        }
+      } else if (type === 'common'){
+        var isHeader = (r % 5) === 4, b2 = isHeader ? W / 2 : W;
+        for (c = 0; c * b2 < cols * W; c++) inner += brick(2 + c * b2, y, b2, H, isHeader ? C.head : C.brick);
+      }
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:' + w + 'px;display:block;margin:8px auto" ' +
+      'role="img" aria-label="رسم توضيحي لنوع الربط"><defs><clipPath id="' + id + '"><rect x="2" y="2" width="' + (w - 4) +
+      '" height="' + (h - 4) + '" rx="3"/></clipPath></defs><g clip-path="url(#' + id + ')">' + inner + '</g></svg>';
+  }
+
+  var BONDS = [
+    { id: 'running', name: 'Running bond', ar: 'الرباط الطويل (الجاري)', svg: 'running',
+      what: 'كل مدماك مزحزح عن اللي تحته بنص طوبة، والطوب كله بالطول (stretchers). اللحامات الرأسية مش بتتقابل أبدًا.',
+      good: 'أشهر وأسرع نوع، وبيستحمل الشد كويس، وبيستخدموه في الحوائط نصف طوبة والحيطان الداخلية.',
+      bad: 'مفيش فيه ربط عرضي (headers)، فالحائط التخين بيبقى ضعيف لو اتبني كده لوحده.' },
+    { id: 'english', name: 'English bond', ar: 'الرباط الإنجليزي', svg: 'english',
+      what: 'مدماك كامل طوب بالعرض (headers) ومدماك كامل طوب بالطول (stretchers)، بالتبادل.',
+      good: 'أقوى ربط على الإطلاق، وده اللي بيتستخدم في الحوائط التخينة (طوبة فأكثر) وفي المباني اللي بتشيل أحمال.',
+      bad: 'بطيء في التنفيذ، ومحتاج طوب كتير، وشكله من برة مش حلو لأن مدماك العرض بيبان.' },
+    { id: 'flemish', name: 'Flemish bond', ar: 'الرباط الفلمنكي', svg: 'flemish',
+      what: 'في نفس المدماك: طوبة بالعرض وطوبة بالطول بالتبادل، وكل مدماك مزحزح نص طوبة عن اللي تحته.',
+      good: 'أحلى شكل من الوشين، وربطه قوي زي الإنجليزي تقريبًا، وبيستخدم في الواجهات اللي شكلها مهم.',
+      bad: 'أغلى وأبطأ، ومحتاج نص طوب كتير، ولو الصنايعي مش شاطر الشكل بيبوظ.' },
+    { id: 'common', name: 'Common bond', ar: 'الرباط العادي (الأمريكي)', svg: 'common',
+      what: '٥ أو ٦ مداميك طوب بالطول، وبعدهم مدماك واحد طوب بالعرض، وهكذا.',
+      good: 'وسط بين الإنجليزي والطويل: بيوفر وقت وطوب، وربطه أحسن من الطويل بكتير.',
+      bad: 'أضعف من الإنجليزي، ومينفعش في الحوائط اللي بتشيل أحمال كبيرة.' },
+    { id: 'stack', name: 'Stack bond', ar: 'الرباط المكدس', svg: 'stack',
+      what: 'الطوب فوق بعضه بالظبط، واللحامات الرأسية مستمرة من أول الحائط لآخره.',
+      good: 'شكله حديث ومودرن، وبيستخدم في الديكور والواجهات بس.',
+      bad: 'أضعف نوع ربط خالص — مفيش تراكب يعني مفيش ربط. لو اتستخدم في حائط حامل لازم يتسلّح.' }
+  ];
+
+  var QUIZ = [
+    { q: 'في الرباط الإنجليزي (English bond)، المداميك بتتوزع إزاي؟', o: ['مدماك طوب بالطول ومدماك طوب بالعرض بالتبادل', 'كل المداميك طوب بالطول', 'في المدماك الواحد طوبة عرض وطوبة طول', 'الطوب فوق بعضه من غير تراكب'], a: 0,
+      e: 'الإنجليزي = تبادل مدماك كامل بالعرض ومدماك كامل بالطول. ده اللي بيديه أقوى ربط.' },
+    { q: 'لو المطلوب حائط تخين (طوبة فأكثر) بيشيل أحمال، تختار أنهي ربط؟', o: ['Stack bond', 'Running bond', 'English bond', 'Flemish bond'], a: 2,
+      e: 'الإنجليزي هو الأقوى في الربط العرضي، وهو المعتمد للحوائط الحاملة التخينة.' },
+    { q: 'أضعف نوع ربط هو…', o: ['الرباط الطويل', 'الرباط المكدس (Stack)', 'الرباط الفلمنكي', 'الرباط العادي'], a: 1,
+      e: 'Stack bond اللحامات الرأسية فيه مستمرة، فمفيش تراكب ولا ربط — ديكور بس.' },
+    { q: 'الرباط اللي فيه طوبة بالعرض وطوبة بالطول في نفس المدماك اسمه…', o: ['English bond', 'Flemish bond', 'Common bond', 'Running bond'], a: 1,
+      e: 'الفلمنكي بيمزج النوعين جوه المدماك الواحد، وده اللي بيديه شكله الحلو.' },
+    { q: 'الرباط العادي (Common / American) بيتكوّن من…', o: ['مدماك عرض بعد كل ٥–٦ مداميك طول', 'تبادل مدماك عرض ومدماك طول', 'طوب مكدس', 'طوب بالطول بس'], a: 0,
+      e: '٥–٦ مداميك stretchers + مدماك headers، وهكذا. بيوفر وقت وطوب.' },
+    { q: 'المصطلح الإنجليزي للطوبة اللي بتبان بعرضها (نص طول) هو…', o: ['Stretcher', 'Header', 'Course', 'Joint'], a: 1,
+      e: 'Header = طوبة بالعرض. Stretcher = طوبة بالطول. Course = المدماك. Joint = اللحام.' },
+    { q: 'كلمة "Course" في أعمال المباني معناها…', o: ['اللحام بين الطوب', 'صف الطوب الأفقي', 'الطوبة بالطول', 'الطوبة بالعرض'], a: 1,
+      e: 'Course = المدماك = صف الطوب الأفقي الواحد.' },
+    { q: 'الرباط الطويل (Running) مناسب أكتر لإيه؟', o: ['الحوائط الحاملة التخينة', 'الحوائط نصف طوبة والحيطان الداخلية', 'الواجهات الديكورية', 'الأسقف'], a: 1,
+      e: 'الطويل سريع وبيستحمل الشد، لكن مفيهوش ربط عرضي، فبيتستخدم في الحوائط نصف طوبة.' }
+  ];
+
+  var REVIEWS = [
+    { id: 'brick-bond', title: 'ربط الطوب — الأنواع الخمسة', subject: 'الجصاص', exam: '١ يناير',
+      min: 7, subj: 2, keys: ['ربط', 'Bond', 'الطوب'],
+      intro: 'خمس أنواع ربط بييجي منهم سؤال في كل امتحان تقريبًا. الفكرة كلها في حاجتين: الطوبة بتبان بالطول ولا بالعرض؟ والمداميك مزحزحة ولا لأ؟' },
+    { id: 'plaster', title: 'المحارة — الطبقات والأدوات', subject: 'الجصاص', exam: 'قريب', min: 6, subj: 2, keys: ['محارة', 'Plaster'], soon: true },
+    { id: 'drywall', title: 'الجبس بورد — التثبيت والمعالجة', subject: 'الجصاص', exam: 'قريب', min: 6, subj: 2, keys: ['جبس', 'Drywall'], soon: true }
+  ];
+
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function anim(){ try{ window.at && 0; }catch(e){} }
+
+  window.reviewsPage = function(){
+    var app = document.getElementById('app');
+    var h = '<div class="v-back" onclick="home()">← الرئيسية</div>' +
+      '<div class="v-crumb"><b>مراجعة</b><span>·</span><span>مراجعات مركّزة قبل الامتحان</span></div>' +
+      '<h1 class="v-h1">مراجعة</h1>' +
+      '<p class="v-sub">كل مراجعة بتجمعلك النقاط اللي بتتسأل، بشرح بالمصري، برسومات، وأسئلة على شكل الامتحان.</p>' +
+      '<div class="ynrev-list">';
+    REVIEWS.forEach(function(r){
+      h += '<div class="ynrev-card' + (r.soon ? ' soon' : '') + '" onclick="' + (r.soon ? '' : "reviewShow('" + r.id + "')") + '">' +
+        '<div class="rc-h"><b>' + esc(r.title) + '</b><span class="rc-sub">' + esc(r.subject) + '</span></div>' +
+        '<div class="rc-meta">' + (r.soon ? '<span class="rc-soon">قريب</span>' : '<span class="rc-exam">امتحان: ' + esc(r.exam) + '</span>') +
+        '<span>' + r.min + ' دقايق</span></div></div>';
+    });
+    h += '</div>';
+    app.innerHTML = h;
+    try{ CUR = { p: 'reviews' }; }catch(e){}
+    window.scrollTo(0, 0);
+  };
+
+  window.reviewShow = function(id){
+    var r = null;
+    REVIEWS.forEach(function(x){ if (x.id === id) r = x; });
+    if (!r) return;
+    var app = document.getElementById('app');
+    if (id !== 'brick-bond'){ window.reviewsPage(); return; }
+
+    var h = '<div class="v-back" onclick="reviewsPage()">← كل المراجعات</div>' +
+      '<div class="v-crumb"><b>' + esc(r.subject) + '</b><span>·</span><span>امتحان: ' + esc(r.exam) + '</span></div>' +
+      '<h1 class="v-h1">' + esc(r.title) + '</h1>' +
+      '<div class="ynrev-intro">' + esc(r.intro) + '</div>' +
+
+      '<div class="ynrev-sec"><h2>١. المصطلحات اللي لازم تعرفها</h2>' +
+      '<div class="ynrev-terms">' +
+      '<div><b>Stretcher</b><span>طوبة بالطول — بتبان بعرضها الكبير</span></div>' +
+      '<div><b>Header</b><span>طوبة بالعرض — بتبان بنص عرضها</span></div>' +
+      '<div><b>Course</b><span>المدماك — صف الطوب الأفقي</span></div>' +
+      '<div><b>Joint</b><span>اللحام — المسافة اللي بيتحط فيها المونة بين الطوب</span></div>' +
+      '</div></div>';
+
+    h += '<div class="ynrev-sec"><h2>٢. الأنواع الخمسة</h2>';
+    BONDS.forEach(function(b, i){
+      h += '<div class="ynrev-bond">' +
+        '<div class="yb-h"><span class="yb-n">' + (i + 1) + '</span><div><b>' + esc(b.ar) + '</b><small dir="ltr">' + esc(b.name) + '</small></div></div>' +
+        bondSVG(b.svg) +
+        '<p class="yb-p"><b>شكله:</b> ' + esc(b.what) + '</p>' +
+        '<p class="yb-p ok"><b>مميزاته:</b> ' + esc(b.good) + '</p>' +
+        '<p class="yb-p bad"><b>عيبه:</b> ' + esc(b.bad) + '</p>' +
+        '</div>';
+    });
+    h += '</div>';
+
+    h += '<div class="ynrev-sec"><h2>٣. جدول يثبّت في دماغك</h2>' +
+      '<div class="ynrev-tbl"><table><thead><tr><th>النوع</th><th>بيتستخدم في</th><th>قوته</th></tr></thead><tbody>' +
+      '<tr><td>Running</td><td>حوائط نصف طوبة</td><td>متوسط</td></tr>' +
+      '<tr><td>English</td><td>حوائط حاملة تخينة</td><td>الأقوى</td></tr>' +
+      '<tr><td>Flemish</td><td>واجهات بشكل حلو</td><td>قوي</td></tr>' +
+      '<tr><td>Common</td><td>مباني سريعة</td><td>متوسط</td></tr>' +
+      '<tr><td>Stack</td><td>ديكور بس</td><td>الأضعف</td></tr>' +
+      '</tbody></table></div></div>';
+
+    h += '<div class="ynrev-sec"><h2>٤. أخطاء بتتكرر في الامتحان</h2><ul class="ynrev-ul">' +
+      '<li>الخلط بين <b>English</b> (تبادل مداميك) و<b>Flemish</b> (تبادل جوه المدماك الواحد).</li>' +
+      '<li>تقول إن Stack bond قوي — هو الأضعف لأن اللحامات الرأسية مستمرة.</li>' +
+      '<li>تنسى إن الرباط الطويل مفيهوش ربط عرضي، فمينفعش لحائط حامل تخين.</li>' +
+      '<li>الـ Common bond بيتسمى كمان American bond — نفس الحاجة.</li>' +
+      '</ul></div>';
+
+    h += '<div class="ynrev-sec"><h2>٥. أسئلة على شكل الامتحان</h2><div id="ynrevq">';
+    QUIZ.forEach(function(q, i){
+      h += '<div class="ynq" data-i="' + i + '"><b>' + (i + 1) + '. ' + esc(q.q) + '</b>' +
+        '<div class="ynq-o">' + q.o.map(function(o, j){
+          return '<button type="button" class="ynq-b" onclick="reviewAnswer(this,' + i + ',' + j + ')">' + esc(o) + '</button>';
+        }).join('') + '</div><div class="ynq-e" hidden></div></div>';
+    });
+    h += '</div><div class="ynrev-score" id="ynrevscore">٠ من ' + QUIZ.length + '</div></div>';
+
+    h += '<div class="ynrev-foot"><button class="v-btn" onclick="reviewsPage()">رجوع للمراجعات</button>' +
+      '<button class="v-btn gh" onclick="home()">الرئيسية</button></div>';
+
+    app.innerHTML = h;
+    try{ CUR = { p: 'reviews' }; }catch(e){}
+    window.scrollTo(0, 0);
+  };
+
+  var answered = {}, right = 0;
+  window.reviewAnswer = function(btn, qi, oi){
+    var q = QUIZ[qi]; if (!q) return;
+    var box = btn.closest('.ynq'); if (!box || box.dataset.d) return;
+    box.dataset.d = '1';
+    var ok = oi === q.a;
+    var btns = box.querySelectorAll('.ynq-b');
+    for (var i = 0; i < btns.length; i++){
+      btns[i].classList.add(btns[i] === btn ? (ok ? 'ok' : 'no') : (i === q.a ? 'ok' : 'dim'));
+    }
+    var e = box.querySelector('.ynq-e');
+    if (e){ e.hidden = false; e.innerHTML = (ok ? '✅ صح. ' : '❌ الغلط. ') + esc(q.e); }
+    if (ok && !answered[qi]){ right++; }
+    answered[qi] = 1;
+    var sc = document.getElementById('ynrevscore');
+    if (sc) sc.textContent = right + ' من ' + QUIZ.length;
+  };
 })();
 
 </script>
