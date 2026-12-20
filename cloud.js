@@ -621,11 +621,10 @@
       gateUnsub = ref.onSnapshot(function(snap){
         var st = snap.exists ? ((snap.data() || {}).status || "approved") : "pending";
         if(st === approval) return;
+        var was = approval;
         approval = st;
-        if(approval === "approved"){
-          if(gateUnsub){ try{ gateUnsub(); }catch(e){} gateUnsub = null; }
-          paintGate(); openApp();
-        } else { paintGate(); }
+        paintGate();
+        if(approval === "approved"){ if(was !== "approved") openApp(); }
       }, function(){});
     }catch(e){}
   }
@@ -648,7 +647,8 @@
     }).then(function(res){
       approval = res.status;
       if(approval === "approved"){ openApp(); }
-      else { paintGate(); watchGate(ref); }
+      else { paintGate(); }
+      watchGate(ref);   /* نفضل سامعين التغيير عشان لو اتوقف بعدين يتقفل فورًا */
     }).catch(function(){
       /* لو مقدرناش نقرأ (نت واقف) نفتح البرنامج بالبيانات المحلية بدل ما نقفله */
       approval = "approved"; openApp();
