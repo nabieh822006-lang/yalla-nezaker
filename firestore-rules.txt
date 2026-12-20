@@ -91,12 +91,16 @@ service cloud.firestore {
     match /stats/{doc} {
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['n', 'w', 't', 'updatedAt'])
+        && request.resource.data.get('t', '') is string
+        && request.resource.data.get('t', '').size() <= 160
         && request.resource.data.n == 1
         && request.resource.data.get('w', 0) is int
         && request.resource.data.get('w', 0) >= 0 && request.resource.data.get('w', 0) <= 1;
       allow update: if signedIn()
-        && request.resource.data.keys().hasOnly(['n', 'w', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['n', 'w', 't', 'updatedAt'])
+        && request.resource.data.get('t', resource.data.get('t', '')) is string
+        && request.resource.data.get('t', resource.data.get('t', '')).size() <= 160
         && request.resource.data.n == resource.data.n + 1
         && request.resource.data.get('w', 0) is int
         && request.resource.data.get('w', 0) >= resource.data.get('w', 0)
