@@ -84,6 +84,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    /* ---------- ترتيب الطلبة الأسبوعي (v31) ----------
+       كل طالب بيكتب مستنده هو بس، وفيه اسمه وعدد دروس الأسبوع.
+       أي طالب مسجّل يقدر يقرا القايمة عشان يشوف ترتيبه. مفيش إيميلات ولا بيانات تانية. */
+    match /board/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'n', 'weekKey', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() <= 400
+        && request.resource.data.weekKey is string
+        && request.resource.data.weekKey.size() <= 12
+        && request.resource.data.n is number
+        && request.resource.data.n >= 0
+        && request.resource.data.n <= 3000;
+      allow delete: if isAdmin();
+    }
+
     match /supervisors/{email} {
       allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
       allow write: if isAdmin();
