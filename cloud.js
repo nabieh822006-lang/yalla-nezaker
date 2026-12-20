@@ -669,7 +669,10 @@
     if(gateUnsub) return;
     try{
       gateUnsub = ref.onSnapshot(function(snap){
-        var st = snap.exists ? ((snap.data() || {}).status || "approved") : "pending";
+        var d = snap.exists ? (snap.data() || {}) : {};
+        if(d.banned === true){ lockAccount(); }
+        else { unlockAccount(); }
+        var st = snap.exists ? (d.status || "approved") : "pending";
         if(st === approval) return;
         var was = approval;
         approval = st;
@@ -779,6 +782,10 @@
       '<p style="margin:0;opacity:.85;max-width:360px;line-height:1.8">' +
       T("تم إيقاف حسابك من إدارة البرنامج. كلّم المسؤول لو في مشكلة.", "Your account was suspended by the app admin. Contact the admin if this is a mistake.") + '</p>';
     document.body.appendChild(d);
+  }
+
+  function unlockAccount(){
+    try{ var el = document.getElementById("ynlock"); if(el && el.parentNode) el.parentNode.removeChild(el); }catch(e){}
   }
 
   function heartbeat(){
