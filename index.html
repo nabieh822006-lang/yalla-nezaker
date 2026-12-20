@@ -5902,7 +5902,7 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
     }catch(e){ return null; }
   }
 
-  function bump(id, wrong){
+  function bump(id, wrong, title){
     try{
       var ref = db(); if(!ref) return;
       var k = 'ynst_' + id, t = Date.now();
@@ -5912,6 +5912,7 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       if(wrong) data.w = firebase.firestore.FieldValue.increment(1);
+      if(title) data.t = String(title).slice(0, 140);
       ref.collection('stats').doc(id).set(data, {merge:true}).catch(function(){});
     }catch(e){}
   }
@@ -5919,7 +5920,12 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
   var origLes = window.les;
   if(typeof origLes === 'function'){
     window.les = function(i, j, k){
-      try{ CUR = i + '-' + j + '-' + k; bump('L_' + CUR, false); }catch(e){}
+      try{
+        CUR = i + '-' + j + '-' + k;
+        var t = '';
+        try{ t = S[i].u[j].l[k][0]; }catch(e){}
+        bump('L_' + CUR, false, t);
+      }catch(e){}
       return origLes.apply(this, arguments);
     };
   }
@@ -5932,7 +5938,9 @@ html[dir="ltr"] #splash .yn-sbar i{animation-direction:normal}
         if(q && CUR && document.getElementById('dn')){
           var all = document.querySelectorAll('#app .q');
           var idx = Array.prototype.indexOf.call(all, q);
-          if(idx >= 0) bump('Q_' + CUR + '#' + idx, b.dataset.c !== '1');
+          var qt = '';
+          try{ var h = q.querySelector('b'); qt = h ? h.textContent.replace(/^\s*\d+\s*\.\s*/, '') : ''; }catch(e){}
+          if(idx >= 0) bump('Q_' + CUR + '#' + idx, b.dataset.c !== '1', qt);
         }
       }catch(e){}
       return origPick.apply(this, arguments);
