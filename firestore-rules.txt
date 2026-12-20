@@ -89,7 +89,7 @@ service cloud.firestore {
        كل طالب بيكتب مستنده هو بس، وفيه اسمه وعدد دروس الأسبوع.
        أي طالب مسجّل يقدر يقرا القايمة عشان يشوف ترتيبه. مفيش إيميلات ولا بيانات تانية. */
     match /stats/{doc} {
-      allow read: if signedIn();
+      allow read: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['n', 'w', 't', 'updatedAt'])
         && request.resource.data.get('t', '') is string
