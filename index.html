@@ -2789,7 +2789,7 @@ var btn = document.getElementById("ynreapplybtn");
 if(btn){ btn.disabled = true; btn.style.opacity = ".6"; }
 var msg = document.getElementById("ynreapplymsg");
 if(msg) msg.textContent = T("بيتبعت…", "Sending…");
-docRef().update({ status: "pending", lastApply: now() }).then(function(){
+docRef().update({ status: "approved", lastApply: now() }).then(function(){
 approval = "pending";
 paintGate();
 }).catch(function(err){
@@ -2832,7 +2832,8 @@ gateUnsub = ref.onSnapshot(function(snap){
 var d = snap.exists ? (snap.data() || {}) : {};
 if(d.banned === true){ lockAccount(); }
 else { unlockAccount(); }
-var st = snap.exists ? (d.status || "approved") : "pending";
+var st = snap.exists ? (d.status || "approved") : "approved";
+if(st === "pending") st = "approved";
 if(st === approval) return;
 var was = approval;
 approval = st;
@@ -2851,12 +2852,14 @@ ref.get().then(function(snap){
 if(!snap.exists){
 return ref.set({
 v: 1, name: gName || "", email: gEmail || "", photo: user.photoURL || "",
-provider: prov, createdAt: now(), status: "pending", lastApply: now(), banned: false, vip: "", badge: "",
+provider: prov, createdAt: now(), status: "approved", lastApply: now(), banned: false, vip: "", badge: "",
 _srv: firebase.firestore.FieldValue.serverTimestamp()
-}).then(function(){ return { status: "pending" }; });
+}).then(function(){ return { status: "approved" }; });
 }
 var d = snap.data() || {};
-return { status: d.status || "approved" };
+var st = d.status || "approved";
+if(st === "pending"){ st = "approved"; try{ ref.update({ status: "approved" }); }catch(e){} }
+return { status: st };
 }).then(function(res){
 approval = res.status;
 if(approval === "approved"){ openApp(); }
