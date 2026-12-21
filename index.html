@@ -91,6 +91,17 @@ SESSION=user;LS.set("yn_session",user);loadProg(user);home();setName(users[user]
 function enterGuest(){SESSION="guest";Object.keys(DONE).forEach(k=>delete DONE[k]);home();setName("ضيف");}
 function signOut(){SESSION=null;LS.del("yn_session");Object.keys(DONE).forEach(k=>delete DONE[k]);authPage("login");}
 function resetProg(){if(!confirm("هل تريد مسح كل تقدمك؟"))return;Object.keys(DONE).forEach(k=>delete DONE[k]);saveProg();settings();}
+function lessonScores(){
+try{
+var m = JSON.parse(localStorage.getItem("yn_game_best") || "{}") || {};
+var keys = Object.keys(m);
+if(!keys.length) return {};
+keys.sort(function(x,y){ return (m[y].at||0) - (m[x].at||0); });
+var out = {}, cap = Math.min(keys.length, 80);
+for(var i=0;i<cap;i++){ var k=keys[i], v=m[k]||{}; out[k]=[+v.best||0, +v.last||0, +v.at||0]; }
+return out;
+}catch(e){ return {}; }
+}
 function classCode(){ try{ return String(LS.get("yn_class")||"").trim().toUpperCase(); }catch(e){ return ""; } }
 function saveClass(){
 var el=document.getElementById("ccin"), m=document.getElementById("ccmsg");
@@ -2275,7 +2286,8 @@ lastApply: localUser().lastApply || 0,
 badge: localUser().badge || "",
 badgeAt: localUser().badgeAt || 0,
 doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length,
-classCode: classCode()
+classCode: classCode(),
+lscores: lessonScores()
 };
 return d;
 }
@@ -2981,7 +2993,8 @@ try{
 db.collection("users").doc(uid).update({
 lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
 doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length,
-classCode: classCode()
+classCode: classCode(),
+lscores: lessonScores()
 }).catch(function(err){
 var c = (err && err.code) || "";
 if(c.indexOf("permission-denied") >= 0) lockAccount();
