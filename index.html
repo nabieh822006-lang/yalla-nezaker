@@ -91,6 +91,31 @@ SESSION=user;LS.set("yn_session",user);loadProg(user);home();setName(users[user]
 function enterGuest(){SESSION="guest";Object.keys(DONE).forEach(k=>delete DONE[k]);home();setName("ضيف");}
 function signOut(){SESSION=null;LS.del("yn_session");Object.keys(DONE).forEach(k=>delete DONE[k]);authPage("login");}
 function resetProg(){if(!confirm("هل تريد مسح كل تقدمك؟"))return;Object.keys(DONE).forEach(k=>delete DONE[k]);saveProg();settings();}
+function classCode(){ try{ return String(LS.get("yn_class")||"").trim().toUpperCase(); }catch(e){ return ""; } }
+function saveClass(){
+var el=document.getElementById("ccin"), m=document.getElementById("ccmsg");
+var v=String((el&&el.value)||"").trim().toUpperCase().replace(/\s+/g,"");
+if(!v){ clearClass(); return; }
+if(!/^[A-Z0-9-]{4,12}$/.test(v)){ if(m){ m.textContent=T("الكود من ٤ لـ ١٢ حرف أو رقم.","A code is 4 to 12 letters or digits."); m.style.color="var(--bad)"; } return; }
+LS.set("yn_class",v);
+syncClass(v);
+if(m){ m.textContent=T("الكود اتحفظ ✓","Code saved ✓"); m.style.color="var(--ok)"; }
+if(el) el.value=v;
+}
+function clearClass(){
+LS.set("yn_class","");
+syncClass("");
+var m=document.getElementById("ccmsg");
+if(m){ m.textContent=T("اتشال.","Removed."); m.style.color="var(--mu)"; }
+var el=document.getElementById("ccin"); if(el) el.value="";
+}
+function syncClass(v){
+try{
+if(ready && uid && auth && auth.currentUser){
+db.collection("users").doc(uid).update({ classCode: v || "" }).catch(function(){});
+}
+}catch(e){}
+}
 function settings(){if(!SESSION){authPage();return;}
 const u=SESSION==="guest"?{name:"ضيف"}:(usersAll()[SESSION]||{name:SESSION});const th=LS.get("yn_theme")||"auto";
 const opt=(v,l)=>`<option value="${v}" ${th===v?"selected":""}>${l}</option>`;
@@ -1285,6 +1310,14 @@ A.innerHTML='<h1 class="v-h1">⚙️ '+T("الإعدادات","Settings")+'</h1>
 '<p>'+T("الاسم: ","Name: ")+'<b>'+esc(u.name||SESSION)+'</b></p>'+
 '<p>'+T("اسم المستخدم: ","Username: ")+'<b>'+esc(SESSION)+'</b></p>'+
 (SESSION==="guest"?('<p class="n">'+T("أنت تستخدم البرنامج كضيف، والتقدم لا يُحفظ.","You are using the app as a guest, so progress is not saved.")+'</p>'):"")+'</div>'+
+'<div class="setbox" id="clsbox"><h3>'+T("كود الفصل","Class code")+'</h3>'+
+'<p class="n">'+T("لو مدرسك ادالك كود فصل، اكتبه هنا عشان يقدر يشوف تقدمك ودرجاتك. اختياري خالص — البرنامج شغال عادي من غيره.",
+"If your teacher gave you a class code, enter it here so they can follow your progress and scores. Completely optional - the app works fine without it.")+'</p>'+
+'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">'+
+'<input id="ccin" value="'+esc(classCode())+'" placeholder="YN-1234" dir="ltr" autocomplete="off" style="flex:1;min-width:160px;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;letter-spacing:1px;text-align:center">'+
+'<button class="v-btn" type="button" onclick="saveClass()">'+T("حفظ","Save")+'</button>'+
+(classCode()?'<button class="v-btn gh" type="button" onclick="clearClass()">'+T("شيل الكود","Remove")+'</button>':'')+
+'<span id="ccmsg" style="font-size:13px;font-weight:700;color:var(--mu)"></span></div></div>'+
 '<div class="setbox"><h3>'+T("اللغة","Language")+'</h3>'+
 '<p class="n">'+T("لغة واجهة البرنامج بس. الشرح والأسئلة وصفحات الكتاب بتفضل عربي.",
 "Interface language only. Explanations, questions and book pages stay in Arabic.")+'</p>'+langSeg()+'</div>'+
@@ -2241,7 +2274,8 @@ status: localUser().status || "",
 lastApply: localUser().lastApply || 0,
 badge: localUser().badge || "",
 badgeAt: localUser().badgeAt || 0,
-doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
+doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length,
+classCode: classCode()
 };
 return d;
 }
@@ -2946,7 +2980,8 @@ if(!navigator.onLine) return;
 try{
 db.collection("users").doc(uid).update({
 lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
-doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length
+doneCount: Object.keys(DONE).filter(function(k){ return DONE[k]; }).length,
+classCode: classCode()
 }).catch(function(err){
 var c = (err && err.code) || "";
 if(c.indexOf("permission-denied") >= 0) lockAccount();
