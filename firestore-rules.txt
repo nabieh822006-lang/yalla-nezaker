@@ -18,6 +18,12 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/supervisors/$(request.auth.token.email));
     }
+    /* إيميلات مسموح لها بالدخول فورًا (بيتكتب هنا وبيتقري من غير ما الطالب يعمل حاجة) */
+    function preApproved() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['minaromanylotfycy@gmail.com'];
+    }
     function validBadge(b) {
       return b == '' || b in [
         'star_blue','star_gold','star_purple','star_black','star_silver','star_green','star_red','star_pink',
@@ -60,7 +66,11 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin() || isSupervisor();
 
       /* حساب جديد: الطالب ينشئ مستنده بنفسه وبحالة «مستني موافقة» بس */
-      allow create: if isAdmin() || (
+      allow create: if isAdmin()
+        || (isOwner(uid) && preApproved() && statusOf(request.resource.data) == 'approved'
+            && request.resource.data.get('banned', false) == false
+            && request.resource.data.get('vip', '') == '')
+        || (
         isOwner(uid)
         && statusOf(request.resource.data) == 'pending'
         && request.resource.data.get('banned', false) == false
@@ -69,7 +79,12 @@ service cloud.firestore {
         && !vipBadge(request.resource.data.get('badge', ''))
       );
 
-      allow update: if isAdmin() || reapplyOk(resource.data, request.resource.data) || (
+      allow update: if isAdmin()
+        || (isOwner(uid) && preApproved()
+            && statusOf(resource.data) == 'pending'
+            && statusOf(request.resource.data) == 'approved'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        || reapplyOk(resource.data, request.resource.data) || (
         isOwner(uid)
         && statusOf(resource.data) == 'approved'
         && statusOf(request.resource.data) == statusOf(resource.data)
