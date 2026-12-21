@@ -40,7 +40,7 @@ service cloud.firestore {
       return [
         'v','name','photo','provider','email','done','doneCount','scores','plan','rem','today','timer',
         'last','lang','theme','lastSeen','createdAt','updatedAt','_srv','badge','badgeAt',
-        'banned','vip','vipSince','status','lastApply'
+        'banned','vip','vipSince','status','lastApply','classCode'
       ];
     }
     /* الحسابات القديمة اللي اتسجلت قبل نظام الموافقة مالهاش status — بتتحسب مقبولة */
@@ -126,6 +126,19 @@ service cloud.firestore {
     match /supervisors/{email} {
       allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
       allow write: if isAdmin();
+    }
+
+
+    /* ---------- فصول المدرس (v52) ----------
+       المدرس بيعمل كود فصل من لوحة الإدارة، والطالب بيدخله مرة من الإعدادات.
+       الطالب بيقدر يتأكد إن الكود موجود وبس — مش بيقرا أي حاجة تانية عن الفصل. */
+    match /classes/{code} {
+      allow read: if signedIn();
+      allow create, update: if (isAdmin() || isSupervisor())
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'by', 'note'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60;
+      allow delete: if isAdmin();
     }
 
     match /config/{doc} {
