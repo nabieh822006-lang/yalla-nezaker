@@ -2893,9 +2893,39 @@ function preOK(){
 var e = String(gEmail || "").toLowerCase().trim();
 return !!e && PRE_OK.indexOf(e) >= 0;
 }
+/* مستند الأدمن: يتعمل مرة ويتحدّث آخر ظهور كل مرة يفتح */
+function ensureSelfDoc(user){
+if(!ready || !uid) return;
+try{
+var ref = docRef();
+var name = (user && (user.displayName || user.email)) || gName || "";
+var mail = (user && user.email) || gEmail || "";
+var photo = (user && user.photoURL) || "";
+ref.get().then(function(snap){
+if(!snap.exists){
+return ref.set({
+v: 1, name: name, email: mail, photo: photo, provider: "google.com",
+createdAt: now(), status: "approved", lastApply: now(), banned: false, vip: "", badge: "",
+lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+_srv: firebase.firestore.FieldValue.serverTimestamp()
+});
+}
+var d = snap.data() || {};
+var patch = { lastSeen: firebase.firestore.FieldValue.serverTimestamp() };
+if(d.status !== "approved") patch.status = "approved";
+if(!d.email && mail) patch.email = mail;
+return ref.update(patch);
+}).catch(function(){});
+}catch(e){}
+}
 function startGate(user){
 approval = "unknown";
-if(isAdmin){ approval = "approved"; openApp(); return; }
+if(isAdmin){
+approval = "approved";
+openApp();
+ensureSelfDoc(user);   /* الأدمن مالوش مستند بيتعمل من بوابة الموافقة، فبنعمله هنا */
+return;
+}
 var ref = docRef();
 var prov = "";
 try{ prov = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || ""; }catch(e){}
