@@ -4535,7 +4535,8 @@ h += '<div class="yng-msg ' + m.who + '"><div class="yng-b">' + esc(m.t) + '</di
 });
 if (t){
 h += '<div class="yng-msg her"><div class="yng-b">' + esc(t.her) +
-' <button class="yng-spk" type="button" onclick="YNGames.say()" title="اسمع تاني">🔊</button></div></div>';
+' <button class="yng-spk" type="button" onclick="YNGames.say()" title="اسمع تاني" aria-label="اسمع تاني">' +
+'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/></svg></button></div></div>';
 }
 h += '</div>';
 if (t){
@@ -4546,7 +4547,7 @@ h += '<div class="yng-in"><input id="yngIn" type="text" placeholder="اكتب ر
 'onkeydown="if(event.key===\'Enter\'){YNGames.send();}"><button type="button" onclick="YNGames.send()">رد</button></div>' +
 '<div class="yng-hint">مثال: ' + esc(t.hint) + '</div>';
 } else {
-h += '<div class="yng-done"><b>خلصت المحادثة 🎉</b><p>نجومك: ' + eng.stars + ' من ' + s.turns.length + '</p>' +
+h += '<div class="yng-done"><b>خلصت المحادثة</b><p>نجومك: ' + eng.stars + ' من ' + s.turns.length + '</p>' +
 '<button class="v-btn" onclick="YNGames.english()">محادثة تانية</button></div>';
 }
 app.innerHTML = h;
@@ -4564,7 +4565,7 @@ eng.log.push({ who: 'me', t: text });
 var ok = t.ok.test(norm(text));
 if (ok){
 eng.stars++;
-eng.log.push({ who: 'her', t: 'Great! 👍 ' + (eng.i + 1 < eng.s.turns.length ? 'Next question…' : 'Well done!') });
+eng.log.push({ who: 'her', t: 'Great! ' + (eng.i + 1 < eng.s.turns.length ? 'Next question…' : 'Well done!') });
 eng.i++; eng.tries = 0;
 } else {
 eng.tries++;
@@ -4624,7 +4625,7 @@ brickRender();
 function brickRowHTML(r){
 var cells = '';
 for (var c = 0; c < COLS; c++){
-cells += '<div class="yngb-cell" data-r="' + r + '" data-c="' + c + '" onclick="YNGames.place(' + r + ',' + c + ')"></div>';
+cells += '<div class="yngb-cell" data-r="' + r + '" data-c="' + c + '" style="right:' + (c / COLS * 100) + '%" onclick="YNGames.place(' + r + ',' + c + ')"></div>';
 }
 var bricks = '';
 var c = 0;
@@ -4667,7 +4668,7 @@ try{ CUR = { p: 'games' }; }catch(e){}
 }
 function brickResultHTML(){
 var pct = br.score;
-var msg = pct === 100 ? 'كده صح ١٠٠٪ — النمط مظبوط تمامًا 👏'
+var msg = pct === 100 ? 'كده صح ١٠٠٪ — النمط مظبوط تمامًا'
 : pct >= 70 ? 'قريب جدًا — ' + pct + '٪ من الطوب في مكانه. بص على الفروق وجرب تاني.'
 : 'مش النمط المطلوب لسه — ' + pct + '٪. دوس «وريني النمط» وشوف الفرق.';
 return '<div class="yngb-score">' + msg + '</div>';
@@ -4834,7 +4835,7 @@ var right = opts[n] === q[1];
 if (right) qz.right++;
 var fb = document.getElementById('yngqFb');
 if (fb){
-fb.innerHTML = (right ? '✅ صح' : '❌ الصح: ' + esc(q[1]));
+fb.innerHTML = (right ? 'صح' : 'الصح: ' + esc(q[1]));
 var btns = document.querySelectorAll('.yngq-opts button');
 for (var i = 0; i < btns.length; i++){ btns[i].disabled = true; if (opts[i] === q[1]) btns[i].classList.add('ok'); }
 }
