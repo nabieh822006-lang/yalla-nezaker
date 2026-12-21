@@ -40,7 +40,7 @@ service cloud.firestore {
       return [
         'v','name','photo','provider','email','done','doneCount','scores','plan','rem','today','timer',
         'last','lang','theme','lastSeen','createdAt','updatedAt','_srv','badge','badgeAt',
-        'banned','vip','vipSince','status','lastApply','classCode'
+        'banned','vip','vipSince','status','lastApply','classCode','lscores'
       ];
     }
     /* الحسابات القديمة اللي اتسجلت قبل نظام الموافقة مالهاش status — بتتحسب مقبولة */
