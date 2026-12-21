@@ -149,6 +149,7 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
 </div>
 
 <script src="../badges.js"></script>
+<script src="../assets/curriculum.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
@@ -303,6 +304,27 @@ function copyClass(code){
   try{ navigator.clipboard.writeText(code); alert("اتنسخ: " + code); }catch(e){ alert("الكود: " + code); }
 }
 
+function lesTitle(key){
+  try{
+    if(!window.S) return "";
+    var p = String(key).split("-"), i = +p[0], j = +p[1], k = +p[2];
+    var s = S[i]; if(!s || !s.u[j] || !s.u[j].l[k]) return "";
+    return (s.ar || s.n || s.e || "") + " — " + String(s.u[j].l[k][0] || "");
+  }catch(e){ return ""; }
+}
+function worstLesson(d){
+  var m = d.lscores; if(!m || typeof m !== "object") return null;
+  var keys = Object.keys(m), worst = null;
+  for(var i=0;i<keys.length;i++){
+    var v = m[keys[i]]; if(!v) continue;
+    var last = Array.isArray(v) ? (+v[1]||0) : (+v.last||0);
+    var best = Array.isArray(v) ? (+v[0]||0) : (+v.best||0);
+    var at   = Array.isArray(v) ? (+v[2]||0) : (+v.at||0);
+    if(!worst || last < worst.last) worst = { k: keys[i], last: last, best: best, at: at };
+  }
+  return worst;
+}
+
 function studentStat(d){
   var done = Array.isArray(d.done) ? d.done.length : (d.doneCount || 0);
   var pct = Math.round(done * 100 / TOTAL_LESSONS);
@@ -332,7 +354,7 @@ function openClass(code){
     var list = [];
     snap.forEach(function(doc){
       var d = doc.data() || {};
-      list.push({ uid: doc.id, name: d.name || "طالب", photo: d.photo || "", lastSeen: toMs(d.lastSeen), last: d.last || "", st: studentStat(d) });
+      list.push({ uid: doc.id, name: d.name || "طالب", photo: d.photo || "", lastSeen: toMs(d.lastSeen), last: d.last || "", lscores: d.lscores || null, st: studentStat(d) });
     });
     list.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
     if (!list.length){ box.innerHTML = '<p class="msg" style="padding:10px 0">مفيش طالب دخل الكود ده لسه. قوله يدخله من الإعدادات ← كود الفصل.</p>'; return; }
@@ -344,7 +366,9 @@ function openClass(code){
       (avgScore != null ? ' · متوسط الدرجات: ' + avgScore + '%' : '') + '</p>';
     h += list.map(function(r){
       var st = r.st;
-      var worst = st.worst ? (SUBJ_NAMES[st.worst.s] || ('مادة ' + (st.worst.s + 1))) + ' (' + st.worst.p + '%)' : '—';
+      var wl = worstLesson(r);
+      var worst = wl ? (lesTitle(wl.k) || wl.k) + ' (' + wl.last + '%)'
+        : (st.worst ? (SUBJ_NAMES[st.worst.s] || ('مادة ' + (st.worst.s + 1))) + ' (' + st.worst.p + '%)' : '—');
       var av = r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer">' : esc((r.name || "ط").charAt(0));
       return '<div class="row">' +
         '<div class="av">' + av + '</div>' +
@@ -352,7 +376,7 @@ function openClass(code){
         '<small>آخر نشاط: ' + (r.lastSeen ? fmt(r.lastSeen) : '—') +
         ' · المنهج: ' + st.pct + '% (' + st.done + '/' + TOTAL_LESSONS + ')' +
         ' · الدرجات: ' + (st.avg != null ? st.avg + '% (' + st.tests + ' اختبار)' : 'لسه مفيش') +
-        ' · أضعف مادة: ' + worst + '</small></div>' +
+        ' · أضعف ' + (wl ? 'درس' : 'مادة') + ': ' + worst + '</small></div>' +
         '<span class="pill ' + (isOnline(r.lastSeen) ? 'on' : '') + '">' + (isOnline(r.lastSeen) ? 'فاتح دلوقتي' : st.pct + '%') + '</span>' +
         '</div>';
     }).join("");
