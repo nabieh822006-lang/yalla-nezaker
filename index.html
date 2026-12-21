@@ -4529,8 +4529,8 @@ function engRender(){
 var app = document.getElementById('app');
 if (!eng){ app.innerHTML = ''; return; }
 var s = eng.s, t = s.turns[eng.i];
-var h = '<div class="v-back" onclick="YNGames.english()">← كل المحادثات</div>' +
-'<div class="v-crumb"><b>محادثة إنجليزي</b><span>·</span><span>' + esc(s.ar) + ' — ' + esc(s.en) + '</span></div>' +
+var h = '<div class="v-back" onclick="YNGames.english()">← All conversations</div>' +
+'<div class="v-crumb"><b>English conversation</b><span>·</span><span>' + esc(s.en) + '</span></div>' +
 '<div class="yng-chat">';
 eng.log.forEach(function(m){
 h += '<div class="yng-msg ' + m.who + '"><div class="yng-b">' + esc(m.t) + '</div></div>';
@@ -4545,12 +4545,12 @@ if (t){
 h += '<div class="yng-opts">' + (t.opts || []).map(function(o){
 return '<button type="button" onclick="YNGames.reply(' + JSON.stringify(o).replace(/"/g, '&quot;') + ')">' + esc(o) + '</button>';
 }).join('') + '</div>';
-h += '<div class="yng-in"><input id="yngIn" type="text" placeholder="اكتب ردك بالإنجليزي…" autocomplete="off" ' +
-'onkeydown="if(event.key===\'Enter\'){YNGames.send();}"><button type="button" onclick="YNGames.send()">رد</button></div>' +
-'<div class="yng-hint">مثال: ' + esc(t.hint) + '</div>';
+h += '<div class="yng-in"><input id="yngIn" type="text" placeholder="Type your reply in English…" autocomplete="off" ' +
+'onkeydown="if(event.key===\'Enter\'){YNGames.send();}"><button type="button" onclick="YNGames.send()">Send</button></div>' +
+'<div class="yng-hint">Example: ' + esc(t.hint) + '</div>';
 } else {
-h += '<div class="yng-done"><b>خلصت المحادثة</b><p>نجومك: ' + eng.stars + ' من ' + s.turns.length + '</p>' +
-'<button class="v-btn" onclick="YNGames.english()">محادثة تانية</button></div>';
+h += '<div class="yng-done"><b>Conversation complete</b><p>Stars: ' + eng.stars + ' من ' + s.turns.length + '</p>' +
+'<button class="v-btn" onclick="YNGames.english()">Another conversation</button></div>';
 }
 app.innerHTML = h;
 try{ CUR = { p: 'games' }; }catch(e){}
@@ -4749,16 +4749,15 @@ open: function(){ gamesPage(); },
 english: function(){
 var app = document.getElementById('app');
 var h = '<div class="v-back" onclick="gamesPage()">← الألعاب</div>' +
-'<div class="v-crumb"><b>محادثة إنجليزي</b><span>·</span><span>اتكلم واتصحح</span></div>' +
-'<h1 class="v-h1">محادثة إنجليزي</h1>' +
-'<p class="v-sub">اختار موقف، اسمع الجملة، ورد عليه بالإنجليزي. لو غلطت هقولك الصح.</p>' +
+'<div class="v-crumb"><b>English conversation</b><span>·</span><span>Speak and get corrected</span></div>' +
+'<h1 class="v-h1">English conversation</h1>' +
+'<p class="v-sub" dir="ltr" style="text-align:left">Pick a situation, listen to the sentence and reply in English. If you miss, I tell you the right answer.</p>' +
 '<div class="yng-grid">';
 SCEN.forEach(function(s){
 h += '<div class="yng-card" onclick="YNGames.startEng(\'' + s.id + '\')">' +
-'<b>' + esc(s.ar) + '</b><small dir="ltr">' + esc(s.en) + '</small>' +
-'<span>' + s.turns.length + ' جمل</span></div>';
+'<b dir="ltr">' + esc(s.en) + '</b><small dir="ltr">' + s.turns.length + ' sentences</small></div>';
 });
-h += '</div>' + (ttsOK ? '' : '<p class="yng-warn">النطق مش متاح على الجهاز ده — الجمل هتظهر مكتوبة بس.</p>');
+h += '</div>' + (ttsOK ? '' : '<p class="yng-warn">Speech is not available on this device - sentences will be shown as text only.</p>');
 app.innerHTML = h;
 try{ CUR = { p: 'games' }; }catch(e){}
 },
@@ -4852,7 +4851,7 @@ app.innerHTML = '<div class="v-back" onclick="home()">← الرئيسية</div>
 '<h1 class="v-h1">الألعاب</h1>' +
 '<p class="v-sub">كل مادة ولها لعبتها: إنجليزي محادثة، جصاص ترصّ طوب، وباقي المواد تحدي أسئلة.</p>' +
 '<div class="yng-grid">' +
-'<div class="yng-card big" onclick="YNGames.english()"><b>محادثة إنجليزي</b><small>اسمّعك الجملة، وترد بالإنجليزي، وأصححلك</small><span>٤ مواقف</span></div>' +
+'<div class="yng-card big" onclick="YNGames.english()"><b>English conversation</b><small>I say the sentence, you reply in English, I correct you</small><span>٤ مواقف</span></div>' +
 '<div class="yng-card big" onclick="YNGames.bricks()"><b>لعبة ترصّ الطوب</b><small>رصّ النمط الصح وخد درجة</small><span>٤ أنماط</span></div>' +
 '<div class="yng-card big" onclick="YNGames.quiz()"><b>تحدي أسئلة</b><small>١٠ أسئلة بمؤقت من أي مادة</small><span>كل المواد</span></div>' +
 '</div>';
@@ -5188,8 +5187,8 @@ function deRender(){
 var app = document.getElementById('app');
 if (!de) return;
 var s = de.s, t = s.turns[de.i];
-var h = '<div class="v-back" onclick="YNGames.deutsch()">← كل المحادثات</div>' +
-'<div class="v-crumb"><b>محادثة ألماني</b><span>·</span><span>' + esc(s.ar) + ' — ' + esc(s.en) + '</span></div>' +
+var h = '<div class="v-back" onclick="YNGames.deutsch()">← Alle Gespräche</div>' +
+'<div class="v-crumb"><b>Deutsch sprechen</b><span>·</span><span>' + esc(s.en) + '</span></div>' +
 '<div class="yng-chat">';
 de.log.forEach(function(m){ h += '<div class="yng-msg ' + m.who + '"><div class="yng-b">' + esc(m.t) + '</div></div>'; });
 if (t) h += '<div class="yng-msg her"><div class="yng-b">' + esc(t.her) +
@@ -5198,11 +5197,11 @@ if (t) h += '<div class="yng-msg her"><div class="yng-b">' + esc(t.her) +
 h += '</div>';
 if (t){
 h += '<div class="yng-in"><input id="yngDeIn" type="text" placeholder="Antworte auf Deutsch…" autocomplete="off" ' +
-'onkeydown="if(event.key===\'Enter\'){YNGames.sendDE();}"><button type="button" onclick="YNGames.sendDE()">رد</button></div>' +
-'<div class="yng-hint">مثال: ' + esc(t.hint) + '</div>';
+'onkeydown="if(event.key===\'Enter\'){YNGames.sendDE();}"><button type="button" onclick="YNGames.sendDE()">Senden</button></div>' +
+'<div class="yng-hint">Beispiel: ' + esc(t.hint) + '</div>';
 } else {
-h += '<div class="yng-done"><b>Fertig!</b><p>نجومك: ' + de.stars + ' من ' + s.turns.length + '</p>' +
-'<button class="v-btn" onclick="YNGames.deutsch()">محادثة تانية</button></div>';
+h += '<div class="yng-done"><b>Fertig!</b><p>Sterne: ' + de.stars + ' من ' + s.turns.length + '</p>' +
+'<button class="v-btn" onclick="YNGames.deutsch()">Noch ein Gespräch</button></div>';
 }
 app.innerHTML = h;
 var i = document.getElementById('yngDeIn'); if (i) i.focus();
@@ -5340,12 +5339,12 @@ window.YNGames.bankPick = bankPick;
 window.YNGames.deutsch = function(){
 var app = document.getElementById('app');
 var h = '<div class="v-back" onclick="gamesPage()">← الألعاب</div>' +
-'<div class="v-crumb"><b>محادثة ألماني</b><span>·</span><span>Deutsch sprechen</span></div>' +
-'<h1 class="v-h1">محادثة ألماني</h1>' +
-'<p class="v-sub">اسمع الجملة بالألماني ورد عليها. لو غلطت هقولك الصح وأسمّعك إياه.</p><div class="yng-grid">';
+'<div class="v-crumb"><b>Deutsch sprechen</b><span>·</span><span>Aussprache</span></div>' +
+'<h1 class="v-h1">Deutsch sprechen</h1>' +
+'<p class="v-sub" dir="ltr" style="text-align:left">Hör den Satz und antworte auf Deutsch. Wenn du falsch liegst, sage ich dir die richtige Antwort.</p><div class="yng-grid">';
 DE.forEach(function(s){
-h += '<div class="yng-card" onclick="YNGames.startDE(\'' + esc(s.ar) + '\')"><b>' + esc(s.ar) + '</b>' +
-'<small dir="ltr">' + esc(s.en) + '</small><span>' + s.turns.length + ' جمل</span></div>';
+h += '<div class="yng-card" onclick="YNGames.startDE(\'' + esc(s.ar) + '\')"><b dir="ltr" style="text-align:left">' + esc(s.en) + '</b>' +
+'<small dir="ltr">' + s.turns.length + ' Sätze</small></div>';
 });
 h += '</div>';
 app.innerHTML = h;
@@ -5357,12 +5356,12 @@ var SUBJECT_GAMES = [
 { i: 0, name: 'Pure Mathematics', label: 'ميزان النسب', open: function(){ mtStart(); }, tag: 'نسب وتناسب' },
 { i: 1, name: 'Chemistry', label: 'رتّب العناصر', open: function(){ bankStart('chem'); }, tag: 'الجدول الدوري' },
 { i: 2, name: 'Plasterer & Drywall', label: 'رتّب الطوب', open: function(){ if (window.YNGames.bricks) YNGames.bricks(); }, tag: 'أنماط الربط' },
-{ i: 3, name: 'Deutsch', label: 'محادثة ألماني', open: function(){ YNGames.deutsch(); }, tag: 'Begrüßung / Artikel' },
+{ i: 3, name: 'Deutsch', label: 'Deutsch sprechen', open: function(){ YNGames.deutsch(); }, tag: 'Begrüßung / Artikel' },
 { i: 4, name: 'التربية الدينية', label: 'فسّر', open: function(){ bankStart('deen'); }, tag: 'إيمان وعمل صالح' },
 { i: 5, name: 'اللغة العربية', label: 'صنّف الجملة', open: function(){ bankStart('arabic'); }, tag: 'نحو وإعراب' },
 { i: 6, name: 'التربية الوطنية', label: 'مواقف المواطنة', open: function(){ bankStart('watan'); }, tag: 'مواطنة صالحة' },
 { i: 7, name: 'ICT', label: 'أمّن حسابك', open: function(){ bankStart('ict'); }, tag: 'أمن المعلومات' },
-{ i: 8, name: 'English', label: 'محادثة إنجليزي', open: function(){ if (window.YNGames.english) YNGames.english(); }, tag: 'Speaking' }
+{ i: 8, name: 'English', label: 'English conversation', open: function(){ if (window.YNGames.english) YNGames.english(); }, tag: 'Speaking' }
 ];
 window.gamesPage = function(){
 var app = document.getElementById('app');
