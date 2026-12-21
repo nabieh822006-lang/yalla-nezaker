@@ -110,6 +110,7 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
       <p class="msg" style="text-align:start;padding:0 0 8px">اعمل كود فصل وابعته للطلبة. الطالب بيدخله مرة واحدة من الإعدادات في البرنامج، وبعدها تشوف تقدمه ودرجاته وأضعف مادة عنده من هنا.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
         <input id="clsName" placeholder="اسم الفصل (مثال: ٣ ثانوي صناعي — أ)" style="flex:1;min-width:220px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px">
+        <select id="clsSubj" style="padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;min-width:190px"></select>
         <button class="btn" onclick="makeClass()">اعمل كود فصل جديد</button>
       </div>
       <div id="clsList" class="msg">بيحمّل…</div>
@@ -252,7 +253,8 @@ function loadClasses(){
     CLSROWS = [];
     snap.forEach(function(doc){
       var d = doc.data() || {};
-      CLSROWS.push({ code: doc.id, name: d.name || "(من غير اسم)", at: toMs(d.createdAt) });
+      CLSROWS.push({ code: doc.id, name: d.name || "(من غير اسم)", at: toMs(d.createdAt),
+        subject: (d.subject === 0 || d.subject) ? +d.subject : null });
     });
     CLSROWS.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     if (!CLSROWS.length){ box.className = "msg"; box.textContent = "لسه مفيش فصول. اعمل كود فصل من فوق وابعته للطلبة."; return; }
@@ -260,7 +262,9 @@ function loadClasses(){
     box.innerHTML = CLSROWS.map(function(c){
       return '<div class="row" style="align-items:center">' +
         '<div class="who"><b dir="ltr" style="font-size:16px;letter-spacing:1px">' + esc(c.code) + '</b>' +
-        '<small>' + esc(c.name) + ' · اتعمل ' + fmt(c.at) + '</small></div>' +
+        '<small>' + esc(c.name) +
+        (c.subject != null ? ' · مادة: ' + esc((subjList()[c.subject] || {}).n || c.subject) : '') +
+        ' · اتعمل ' + fmt(c.at) + '</small></div>' +
         '<div class="acts">' +
         '<button class="btn ' + (CLSOPEN === c.code ? 'ok' : '') + '" onclick="openClass(\'' + c.code + '\')">' +
         (CLSOPEN === c.code ? 'معروض' : 'اعرض الطلبة') + '</button>' +
@@ -277,10 +281,12 @@ function loadClasses(){
 function makeClass(){
   var el = document.getElementById("clsName");
   var name = (el.value || "").trim();
+  var sel = document.getElementById("clsSubj");
+  var subj = sel ? parseInt(sel.value, 10) : 0;
   if (!name){ alert("اكتب اسم الفصل الأول."); return; }
   var code = rndClass();
   db.collection("classes").doc(code).set({
-    name: name, createdAt: Date.now(), by: (auth.currentUser && auth.currentUser.email) || ""
+    name: name, subject: subj, createdAt: Date.now(), by: (auth.currentUser && auth.currentUser.email) || ""
   }).then(function(){
     el.value = "";
     CLSOPEN = code;
@@ -304,6 +310,34 @@ function copyClass(code){
   try{ navigator.clipboard.writeText(code); alert("اتنسخ: " + code); }catch(e){ alert("الكود: " + code); }
 }
 
+function subjList(){
+  if(window.S && S.length){
+    return S.map(function(s, i){ return { i: i, n: (s.ar || s.n || ('مادة ' + (i + 1))), tot: s.u.reduce(function(a, u){ return a + u.l.length; }, 0) }; });
+  }
+  return SUBJ_NAMES.map(function(n, i){ return { i: i, n: n, tot: 0 }; });
+}
+function fillSubjSel(){
+  var sel = document.getElementById("clsSubj"); if(!sel) return;
+  sel.innerHTML = subjList().map(function(s){ return '<option value="' + s.i + '">' + esc(s.n) + '</option>'; }).join("");
+}
+function subjStat(d, si){
+  var done = Array.isArray(d.done) ? d.done : [];
+  var pre = si + "-", inSubj = 0;
+  for(var i = 0; i < done.length; i++) if(String(done[i]).indexOf(pre) === 0) inSubj++;
+  var tot = 0, list = subjList();
+  for(var j = 0; j < list.length; j++) if(list[j].i === si) tot = list[j].tot;
+  var sc = Array.isArray(d.scores) ? d.scores : [], tot2 = 0, cor = 0, tests = 0;
+  sc.forEach(function(x){ if((+x.s || 0) !== si) return; var n = +x.n || 0, c = +x.c || 0; if(n > 0){ tot2 += n; cor += c; tests++; } });
+  var ls = d.lscores || {}, worst = null;
+  Object.keys(ls).forEach(function(k){
+    if(String(k).indexOf(pre) !== 0) return;
+    var v = ls[k] || [], last = Array.isArray(v) ? (+v[1] || 0) : (+v.last || 0);
+    if(!worst || last < worst.last) worst = { k: k, last: last };
+  });
+  return { done: inSubj, tot: tot, pct: tot ? Math.round(inSubj * 100 / tot) : 0,
+    avg: tot2 ? Math.round(cor * 100 / tot2) : null, tests: tests, worst: worst,
+    active: inSubj > 0 || tests > 0 };
+}
 function lesTitle(key){
   try{
     if(!window.S) return "";
@@ -350,34 +384,52 @@ function openClass(code){
   var box = document.getElementById("clsBody");
   box.innerHTML = '<p class="msg" style="padding:10px 0">بيحمّل طلبة الفصل…</p>';
   loadClasses();
+  var cls = null;
+  for (var ci = 0; ci < CLSROWS.length; ci++) if (CLSROWS[ci].code === code) cls = CLSROWS[ci];
+  var si = (cls && cls.subject != null) ? cls.subject : null;
   db.collection("users").where("classCode", "==", code).get().then(function(snap){
-    var list = [];
+    var all = [], act = [];
     snap.forEach(function(doc){
       var d = doc.data() || {};
-      list.push({ uid: doc.id, name: d.name || "طالب", photo: d.photo || "", lastSeen: toMs(d.lastSeen), last: d.last || "", lscores: d.lscores || null, st: studentStat(d) });
+      var r = { uid: doc.id, name: d.name || "طالب", photo: d.photo || "", lastSeen: toMs(d.lastSeen),
+        st: studentStat(d), sub: (si != null ? subjStat(d, si) : null), lscores: d.lscores || null };
+      all.push(r);
+      if (si == null || r.sub.active) act.push(r);
     });
+    var list = (si == null ? all : act);
     list.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
-    if (!list.length){ box.innerHTML = '<p class="msg" style="padding:10px 0">مفيش طالب دخل الكود ده لسه. قوله يدخله من الإعدادات ← كود الفصل.</p>'; return; }
-    var avgPct = Math.round(list.reduce(function(a, r){ return a + r.st.pct; }, 0) / list.length);
-    var scored = list.filter(function(r){ return r.st.avg != null; });
-    var avgScore = scored.length ? Math.round(scored.reduce(function(a, r){ return a + r.st.avg; }, 0) / scored.length) : null;
-    var h = '<h4 style="margin:14px 0 4px;font-size:15px">الفصل ' + esc(code) + ' — ' + list.length + ' طالب</h4>' +
-      '<p class="msg" style="text-align:start;padding:0 0 8px">متوسط إتمام المنهج: ' + avgPct + '%' +
-      (avgScore != null ? ' · متوسط الدرجات: ' + avgScore + '%' : '') + '</p>';
+    var subjName = (si != null && subjList()[si]) ? subjList()[si].n : "";
+    if (!all.length){ box.innerHTML = '<p class="msg" style="padding:10px 0">مفيش طالب دخل الكود ده لسه. قوله يدخله من الإعدادات ← كود الفصل.</p>'; return; }
+    if (!list.length){
+      box.innerHTML = '<p class="msg" style="padding:10px 0">' + all.length + ' طالب دخلوا الكود، بس لسه محدش فيهم بدأ في مادة «' + esc(subjName) + '».</p>';
+      return;
+    }
+    var avgPct = Math.round(list.reduce(function(a, r){ return a + (si != null ? r.sub.pct : r.st.pct); }, 0) / list.length);
+    var scored = list.filter(function(r){ return (si != null ? r.sub.avg : r.st.avg) != null; });
+    var avgScore = scored.length ? Math.round(scored.reduce(function(a, r){ return a + (si != null ? r.sub.avg : r.st.avg); }, 0) / scored.length) : null;
+    var h = '<h4 style="margin:14px 0 4px;font-size:15px">الفصل ' + esc(code) + (subjName ? ' — ' + esc(subjName) : '') +
+      ' — ' + list.length + ' طالب' + (si != null && all.length !== list.length ? ' (من ' + all.length + ' في الفصل)' : '') + '</h4>' +
+      '<p class="msg" style="text-align:start;padding:0 0 8px">متوسط إتمام المادة: ' + avgPct + '%' +
+      (avgScore != null ? ' · متوسط الدرجات: ' + avgScore + '%' : '') +
+      (si != null ? ' · بيظهر هنا الطلبة اللي عندهم نشاط في المادة دي بس' : '') + '</p>';
     h += list.map(function(r){
-      var st = r.st;
-      var wl = worstLesson(r);
+      var pct = si != null ? r.sub.pct : r.st.pct;
+      var avg = si != null ? r.sub.avg : r.st.avg;
+      var tests = si != null ? r.sub.tests : r.st.tests;
+      var doneN = si != null ? r.sub.done : r.st.done;
+      var totN = si != null ? r.sub.tot : TOTAL_LESSONS;
+      var wl = si != null ? r.sub.worst : worstLesson(r);
       var worst = wl ? (lesTitle(wl.k) || wl.k) + ' (' + wl.last + '%)'
-        : (st.worst ? (SUBJ_NAMES[st.worst.s] || ('مادة ' + (st.worst.s + 1))) + ' (' + st.worst.p + '%)' : '—');
+        : (r.st.worst ? (SUBJ_NAMES[r.st.worst.s] || ('مادة ' + (r.st.worst.s + 1))) + ' (' + r.st.worst.p + '%)' : '—');
       var av = r.photo ? '<img src="' + esc(r.photo) + '" alt="" referrerpolicy="no-referrer">' : esc((r.name || "ط").charAt(0));
       return '<div class="row">' +
         '<div class="av">' + av + '</div>' +
         '<div class="who"><b>' + esc(r.name) + '</b>' +
         '<small>آخر نشاط: ' + (r.lastSeen ? fmt(r.lastSeen) : '—') +
-        ' · المنهج: ' + st.pct + '% (' + st.done + '/' + TOTAL_LESSONS + ')' +
-        ' · الدرجات: ' + (st.avg != null ? st.avg + '% (' + st.tests + ' اختبار)' : 'لسه مفيش') +
+        ' · ' + (si != null ? 'المادة' : 'المنهج') + ': ' + pct + '% (' + doneN + '/' + totN + ')' +
+        ' · الدرجات: ' + (avg != null ? avg + '% (' + tests + ' اختبار)' : 'لسه مفيش') +
         ' · أضعف ' + (wl ? 'درس' : 'مادة') + ': ' + worst + '</small></div>' +
-        '<span class="pill ' + (isOnline(r.lastSeen) ? 'on' : '') + '">' + (isOnline(r.lastSeen) ? 'فاتح دلوقتي' : st.pct + '%') + '</span>' +
+        '<span class="pill ' + (isOnline(r.lastSeen) ? 'on' : '') + '">' + (isOnline(r.lastSeen) ? 'فاتح دلوقتي' : pct + '%') + '</span>' +
         '</div>';
     }).join("");
     box.innerHTML = h;
@@ -389,7 +441,7 @@ function openClass(code){
 function load(){
   document.getElementById("list").textContent = "بيحمّل…";
   loadReport();
-  try{ loadClasses(); }catch(e){}
+  try{ fillSubjSel(); loadClasses(); }catch(e){}
   db.collection("users").get().then(function(snap){
     rows = [];
     snap.forEach(function(doc){
