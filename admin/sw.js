@@ -1,6 +1,6 @@
 /* إدارة يلا نذاكر — service worker بسيط: بيخلي الصفحة قابلة للتثبيت
    وبتفتح من غير نت (نسخة محفوظة من صفحة الإدارة). */
-const CACHE = 'yn-admin-v7';
+const CACHE = 'yn-admin-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
