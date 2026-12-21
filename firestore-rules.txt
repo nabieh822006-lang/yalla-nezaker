@@ -141,6 +141,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    /* ---------- ملفات الدروس (PDF) اللي المدرس بيرفعها ---------- */
+    match /uploads/{id} {
+      allow read: if isAdmin() || isSupervisor();
+      allow create: if (isAdmin() || isSupervisor())
+        && request.resource.data.keys().hasOnly(['subject','subjectName','unit','lesson','lessonTitle','file','size','path','url','status','at','by'])
+        && request.resource.data.status == 'uploaded';
+      allow update: if isAdmin() || isSupervisor();
+      allow delete: if isAdmin();
+    }
+
     match /config/{doc} {
       allow read: if isAdmin();
       allow write: if false;
