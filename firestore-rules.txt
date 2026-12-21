@@ -62,7 +62,7 @@ service cloud.firestore {
       /* حساب جديد: الطالب ينشئ مستنده بنفسه وبحالة «مستني موافقة» بس */
       allow create: if isAdmin() || (
         isOwner(uid)
-        && (statusOf(request.resource.data) == 'approved' || statusOf(request.resource.data) == 'pending')
+        && statusOf(request.resource.data) == 'pending'
         && request.resource.data.get('banned', false) == false
         && request.resource.data.get('vip', '') == ''
         && validBadge(request.resource.data.get('badge', ''))
