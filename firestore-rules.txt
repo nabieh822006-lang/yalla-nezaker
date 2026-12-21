@@ -142,12 +142,12 @@ service cloud.firestore {
     }
 
 
-    /* ---------- ملفات الدروس (PDF) اللي المدرس بيرفعها ---------- */
-    match /uploads/{id} {
+    /* ---------- طلبات الشرح والفيديوهات (بدون رفع ملفات) ---------- */
+    match /requests/{id} {
       allow read: if isAdmin() || isSupervisor();
       allow create: if (isAdmin() || isSupervisor())
-        && request.resource.data.keys().hasOnly(['subject','subjectName','unit','lesson','lessonTitle','file','size','path','url','status','at','by'])
-        && request.resource.data.status == 'uploaded';
+        && request.resource.data.keys().hasOnly(['subject','subjectName','unit','lesson','lessonTitle','note','status','at','by'])
+        && request.resource.data.status == 'requested';
       allow update: if isAdmin() || isSupervisor();
       allow delete: if isAdmin();
     }
