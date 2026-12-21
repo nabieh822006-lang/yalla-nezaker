@@ -116,21 +116,21 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
       <div id="clsList" class="msg">بيحمّل…</div>
       <div id="clsBody"></div>
     </div>
-    <div class="card" id="upCard">
-      <h3 style="margin:0 0 6px;font-size:17px">رفع ملف الدرس (PDF)</h3>
-      <p class="msg" style="text-align:start;padding:0 0 8px">اختار المادة والدرس، ارفع PDF الشرح، وبعدها بتشوف حالة الملف: مرفوع / بيتجهّز / جاهز. الشرح والملخص والفيديوهات بتتجهّز برة البرنامج وترجع هنا.</p>
+    <div class="card" id="reqCard2">
+      <h3 style="margin:0 0 6px;font-size:17px">طلب شرح وفيديوهات لدرس</h3>
+      <p class="msg" style="text-align:start;padding:0 0 8px">اختار المادة والدرس وابعت الطلب. الحالة بتتتابع هنا: مطلوب / بيتجهّز / جاهز. مفيش رفع ملفات من البرنامج — الـ PDF بيوصل بالإدارة والتجهيز بيحصل برة.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-        <select id="upSubj" onchange="fillUpLessons()" style="padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;min-width:180px"></select>
-        <select id="upLes" style="padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;flex:1;min-width:220px"></select>
-        <input type="file" id="upFile" accept="application/pdf,.pdf" style="padding:9px;border:1px dashed var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:14px">
-        <button class="btn" onclick="uploadPdf()">ارفع الملف</button>
+        <select id="rqSubj" onchange="fillRqLessons()" style="padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;min-width:180px"></select>
+        <select id="rqLes" style="padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px;flex:1;min-width:220px"></select>
+        <input id="rqNote" placeholder="ملاحظة (اختياري) — مثلاً: محتاج شرح الرسم البياني" style="flex:1;min-width:220px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px">
+        <button class="btn" onclick="sendRequest()">ابعت الطلب</button>
       </div>
-      <div id="upMsg" class="msg" style="text-align:start;padding:0 0 6px"></div>
+      <div id="rqMsg" class="msg" style="text-align:start;padding:0 0 6px"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px">
-        <h4 style="margin:0;font-size:14px">آخر الملفات</h4>
-        <button class="btn gh" onclick="loadUploads()">حدّث الحالة</button>
+        <h4 style="margin:0;font-size:14px">الطلبات</h4>
+        <button class="btn gh" onclick="loadRequests()">حدّث الحالة</button>
       </div>
-      <div id="upList" class="msg">بيحمّل…</div>
+      <div id="rqList" class="msg">بيحمّل…</div>
     </div>
     <div class="card" id="supCard" style="display:none">
       <h3 style="margin:0 0 6px;font-size:17px">المشرفين (مدرسين)</h3>
@@ -170,7 +170,6 @@ input[type=search]{width:100%;padding:11px 14px;border-radius:12px;border:1px so
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-storage-compat.js"></script>
 <script>
 var FBCFG = {
   apiKey: "AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI",
@@ -355,13 +354,13 @@ function subjStat(d, si){
     avg: tot2 ? Math.round(cor * 100 / tot2) : null, tests: tests, worst: worst,
     active: inSubj > 0 || tests > 0 };
 }
-function fillUpSubj(){
-  var sel=document.getElementById("upSubj"); if(!sel) return;
+function fillRqSubj(){
+  var sel=document.getElementById("rqSubj"); if(!sel) return;
   sel.innerHTML=subjList().map(function(s){ return '<option value="'+s.i+'">'+esc(s.n)+'</option>'; }).join("");
-  fillUpLessons();
+  fillRqLessons();
 }
-function fillUpLessons(){
-  var ss=document.getElementById("upSubj"), ls=document.getElementById("upLes");
+function fillRqLessons(){
+  var ss=document.getElementById("rqSubj"), ls=document.getElementById("rqLes");
   if(!ss||!ls) return;
   var si=parseInt(ss.value,10)||0, out=[];
   if(window.S && S[si]){
@@ -369,64 +368,56 @@ function fillUpLessons(){
   }
   ls.innerHTML=out.map(function(o){ return '<option value="'+o.v+'">'+esc(o.t)+'</option>'; }).join("");
 }
-function upStatus(st){
-  var map={uploaded:["مرفوع","wait"],processing:["بيتجهّز","wait"],ready:["جاهز","on"],failed:["فشل","ban"]};
-  var m=map[st]||[st||"مرفوع","wait"];
+function rqStatus(st){
+  var map={requested:["مطلوب","wait"],preparing:["بيتجهّز","wait"],ready:["جاهز","on"],failed:["مش هيتم","ban"]};
+  var m=map[st]||[st||"مطلوب","wait"];
   return '<span class="pill '+m[1]+'">'+m[0]+'</span>';
 }
-function uploadPdf(){
-  var ss=document.getElementById("upSubj"), ls=document.getElementById("upLes"), fi=document.getElementById("upFile");
-  var msg=document.getElementById("upMsg");
-  var f=fi && fi.files && fi.files[0];
-  if(!f){ if(msg){msg.className="err";msg.textContent="اختار ملف PDF الأول.";} return; }
-  if(!/\.pdf$/i.test(f.name) && f.type!=="application/pdf"){ if(msg){msg.className="err";msg.textContent="الملف لازم يكون PDF.";} return; }
-  if(f.size > 25*1024*1024){ if(msg){msg.className="err";msg.textContent="الملف أكبر من ٢٥ ميجا.";} return; }
+function sendRequest(){
+  var ss=document.getElementById("rqSubj"), ls=document.getElementById("rqLes"), nt=document.getElementById("rqNote");
+  var msg=document.getElementById("rqMsg");
   var si=parseInt(ss.value,10)||0, lv=(ls.value||"0-0").split("-"), u=+lv[0]||0, k=+lv[1]||0;
   var title=""; try{ title=String(S[si].u[u].l[k][0]||""); }catch(e){}
   var subjName=(subjList()[si]||{}).n||"";
-  if(!firebase.storage){
-    if(msg){msg.className="err";msg.textContent="التخزين (Firebase Storage) مش متاح — لازم يتفعّل في المشروع الأول.";}
-    return;
-  }
-  var path="pdfs/"+si+"/"+u+"/"+k+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]+/g,"_");
-  if(msg){msg.className="msg";msg.textContent="بيرفع…";}
-  var task=firebase.storage().ref(path).put(f);
-  task.on("state_changed", function(sn){
-    if(msg && sn.totalBytes){ msg.textContent="بيرفع… "+Math.round(sn.bytesTransferred*100/sn.totalBytes)+"%"; }
-  }, function(err){
-    if(msg){ msg.className="err"; msg.textContent="الرفع فشل: "+((err&&err.code)||err)+" — غالبًا محتاج قواعد Storage."; }
-  }, function(){
-    task.snapshot.ref.getDownloadURL().then(function(url){
-      return db.collection("uploads").add({
-        subject: si, subjectName: subjName, unit: u, lesson: k, lessonTitle: title,
-        file: f.name, size: f.size, path: path, url: url,
-        status: "uploaded", at: Date.now(), by: (auth.currentUser && auth.currentUser.email) || ""
-      });
-    }).then(function(){
-      if(msg){ msg.className="ok"; msg.textContent="اترفع ✓ — الحالة: مرفوع. الشرح والفيديوهات هتظهر هنا لما تتجهّز."; }
-      if(fi) fi.value="";
-      loadUploads();
-    }).catch(function(e){ if(msg){ msg.className="err"; msg.textContent="الملف اترفع بس السجل مش اتحفظ: "+((e&&e.code)||e); } });
+  db.collection("requests").add({
+    subject: si, subjectName: subjName, unit: u, lesson: k, lessonTitle: title,
+    note: (nt && nt.value || "").slice(0, 300),
+    status: "requested", at: Date.now(), by: (auth.currentUser && auth.currentUser.email) || ""
+  }).then(function(){
+    if(msg){ msg.className="ok"; msg.textContent="اتبعت ✓ — الحالة: مطلوب."; }
+    if(nt) nt.value="";
+    loadRequests();
+  }).catch(function(e){
+    if(msg){ msg.className="err"; msg.textContent="الطلب مش اتبعت: "+((e&&e.code)||e)+" — غالبًا محتاج تنشر قواعد requests."; }
   });
 }
-function loadUploads(){
-  var box=document.getElementById("upList"); if(!box) return;
-  db.collection("uploads").get().then(function(snap){
+function setReqStatus(id, st){
+  db.collection("requests").doc(id).update({ status: st, updatedAt: Date.now() }).then(function(){
+    loadRequests();
+  }).catch(function(e){ alert("مش قادر أحدّث الحالة: "+((e&&e.code)||e)); });
+}
+function loadRequests(){
+  var box=document.getElementById("rqList"); if(!box) return;
+  db.collection("requests").get().then(function(snap){
     var list=[];
     snap.forEach(function(doc){ var d=doc.data()||{}; list.push({id:doc.id, d:d, at:toMs(d.at)}); });
     list.sort(function(a,b){ return (b.at||0)-(a.at||0); });
-    if(!list.length){ box.className="msg"; box.textContent="لسه مفيش ملفات مرفوعة."; return; }
+    if(!list.length){ box.className="msg"; box.textContent="لسه مفيش طلبات."; return; }
+    var open = list.filter(function(x){ return x.d.status !== "ready"; });
     box.className="";
-    box.innerHTML=list.slice(0,40).map(function(x){
+    box.innerHTML='<p class="msg" style="text-align:start;padding:0 0 6px">' + open.length + ' طلب لسه مخلصش من ' + list.length + '</p>' +
+      list.slice(0,60).map(function(x){
       var d=x.d;
       var sub=(subjList()[d.subject]||{}).n||d.subjectName||("مادة "+(+d.subject+1));
-      return '<div class="row"><div class="who"><b>'+esc(d.lessonTitle||d.file||"ملف")+'</b>'+
-        '<small>'+esc(sub)+' · '+esc(d.file||"")+' · '+(d.size?Math.round(d.size/1024)+' كيلو':'')+' · '+fmt(x.at)+'</small></div>'+
-        upStatus(d.status)+
-        (d.url?'<div class="acts"><a class="btn gh" href="'+esc(d.url)+'" target="_blank" rel="noopener">افتح الملف</a></div>':'')+
-        '</div>';
+      return '<div class="row"><div class="who"><b>'+esc(d.lessonTitle||"درس")+'</b>'+
+        '<small>'+esc(sub)+' · اتبعت '+fmt(x.at)+(d.note?' · «'+esc(d.note)+'»':'')+'</small></div>'+
+        rqStatus(d.status)+
+        '<div class="acts">'+
+          '<button class="btn gh" onclick="setReqStatus(\''+x.id+'\',\'preparing\')">بيتجهّز</button>'+
+          '<button class="btn ok" onclick="setReqStatus(\''+x.id+'\',\'ready\')">جاهز</button>'+
+        '</div></div>';
     }).join("");
-  }).catch(function(e){ box.className="err"; box.textContent="مش قادر أقرأ الملفات: "+((e&&e.code)||e); });
+  }).catch(function(e){ box.className="err"; box.textContent="مش قادر أقرأ الطلبات: "+((e&&e.code)||e); });
 }
 
 function lesTitle(key){
@@ -532,7 +523,7 @@ function openClass(code){
 function load(){
   document.getElementById("list").textContent = "بيحمّل…";
   loadReport();
-  try{ fillSubjSel(); fillUpSubj(); loadClasses(); loadUploads(); }catch(e){}
+  try{ fillSubjSel(); fillRqSubj(); loadClasses(); loadRequests(); }catch(e){}
   db.collection("users").get().then(function(snap){
     rows = [];
     snap.forEach(function(doc){
