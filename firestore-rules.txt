@@ -135,7 +135,7 @@ service cloud.firestore {
     match /classes/{code} {
       allow read: if signedIn();
       allow create, update: if (isAdmin() || isSupervisor())
-        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'by', 'note'])
+        && request.resource.data.keys().hasOnly(['name', 'subject', 'createdAt', 'by', 'note'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 60;
       allow delete: if isAdmin();
