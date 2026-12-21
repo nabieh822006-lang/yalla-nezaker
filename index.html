@@ -3646,8 +3646,12 @@ if (SIDX) return SIDX;
 SIDX = [];
 for (var i = 0; i < S.length; i++) {
 var s = S[i];
+SIDX.push({ i: i, j: -1, k: -1, kind: 'sub', t: subTitle(s) + (s.ar ? ' — ' + s.ar : ''), s: '',
+q: '', ctx: '', nt: normAr(subTitle(s) + ' ' + (s.ar || '') + ' ' + (s.n || '')), ns: '', nq: '', nc: '' });
 for (var j = 0; j < s.u.length; j++) {
 var u = s.u[j];
+SIDX.push({ i: i, j: j, k: -1, kind: 'unit', t: String(u.n || ''), s: '', q: '',
+ctx: subTitle(s), nt: normAr(String(u.n || '')), ns: '', nq: '', nc: normAr(subTitle(s) + ' ' + (s.ar || '')) });
 for (var k = 0; k < u.l.length; k++) {
 var l = u.l[k];
 var title = String(l[0] || ''), sum = stripHTML(l[1] || '');
@@ -3737,8 +3741,9 @@ YNSearch.timer = setTimeout(function () { YNSearch.render(q); }, 120);
 },
 hint: function () {
 var box = document.getElementById('ynres'); if (!box) return;
-var idx = buildIndex(), total = idx.length;
-box.innerHTML = '<div class="yn-empty"><b>' + T('دوّر في ' + total + ' درس', 'Search ' + total + ' lessons') + '</b><br>' +
+var idx = buildIndex(), total = 0;
+for (var z = 0; z < idx.length; z++) if (idx[z].kind !== 'sub' && idx[z].kind !== 'unit') total++;
+box.innerHTML = '<div class="yn-empty"><b>' + T('دوّر في ' + total + ' درس + كل الوحدات والمواد', 'Search ' + total + ' lessons plus every unit and subject') + '</b><br>' +
 T('اكتب أي كلمة من عنوان درس أو من الملخص أو من الأسئلة، وهتلاقي الدرس على طول.',
 'Type any word from a lesson title, its summary or its questions and you will find the lesson.') + '</div>';
 },
@@ -3759,10 +3764,14 @@ return;
 var h = '<div class="v-crumb" style="margin:2px 0 4px">' + res.length + ' ' + T('نتيجة', 'results') + '</div>';
 for (var n = 0; n < res.length; n++) {
 var e = res[n].e, s = S[e.i];
-h += '<div class="ritem" onclick="les(' + e.i + ',' + e.j + ',' + e.k + ')">' +
-'<div class="rtop">' + X.subjImg(e.i, '') + '<span>' + esc(subTitle(s)) + '</span><span>·</span>' +
-'<bdi>' + esc(s.u[e.j].n) + '</bdi>' + (DONE[e.i + '-' + e.j + '-' + e.k] ? '<span class="yn-tag">' +
-T('خلصته', 'done') + '</span>' : '') + '</div>' +
+var isSub = (e.kind === 'sub'), isUnit = (e.kind === 'unit');
+var jump = (isSub || isUnit) ? ('sub(' + e.i + ')') : ('les(' + e.i + ',' + e.j + ',' + e.k + ')');
+h += '<div class="ritem" onclick="' + jump + '">' +
+'<div class="rtop">' + X.subjImg(e.i, '') + '<span>' + esc(subTitle(s)) + '</span>' +
+(isSub ? '<span class="yn-tag">' + T('مادة', 'subject') + '</span>' : '') +
+(isUnit ? '<span>·</span><bdi>' + esc(s.u[e.j].n) + '</bdi><span class="yn-tag">' + T('وحدة', 'unit') + '</span>' : '') +
+(!isSub && !isUnit ? '<span>·</span><bdi>' + esc(s.u[e.j].n) + '</bdi>' + (DONE[e.i + '-' + e.j + '-' + e.k] ? '<span class="yn-tag">' +
+T('خلصته', 'done') + '</span>' : '') : '') + '</div>' +
 '<div class="rttl" dir="auto">' + highlight(e.t, q) + '</div>' +
 (e.s ? '<div class="rsnip" dir="auto">' + highlight(snippet(e, q), q) + '</div>' : '') + '</div>';
 }
