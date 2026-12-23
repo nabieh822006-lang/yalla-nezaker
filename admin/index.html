@@ -850,5 +850,68 @@ setInterval(function(){
 <script>
 if("serviceWorker" in navigator){ addEventListener("load",function(){ navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){}); }); }
 </script>
+<script>
+/* v95 — مولّد أكواد الاشتراك (جوه لوحة الإدارة) */
+(function(){
+  var AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function ok(c){ if(c.length!==10) return false; var p=c.slice(0,2); if(p!=='YN'&&p!=='YA') return false; var t=0; for(var i=0;i<c.length;i++){var v=AB.indexOf(c.charAt(i)); if(v<0) return false; t+=v*(i+3);} return t%41===0; }
+  function gen(pref){ for(var k=0;k<500;k++){ var c=pref; for(var i=0;i<8;i++) c+=AB.charAt(Math.floor(Math.random()*AB.length)); if(ok(c)) return c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6);} return ''; }
+  function all(){ try{ return JSON.parse(localStorage.getItem('yn_admin_codes')||'[]'); }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem('yn_admin_codes', JSON.stringify(a)); }catch(e){} }
+  function render(){
+    var a=all(), box=document.getElementById('yncodeslist'); if(!box) return;
+    if(!a.length){ box.innerHTML='<p style="color:#7B8794;font-size:12px">مفيش أكواد لسه.</p>'; return; }
+    var h='<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#5C6E85"><th align="right">الكود</th><th>النوع</th><th>الحالة</th><th></th></tr>';
+    a.slice().reverse().forEach(function(x,i){
+      h+='<tr style="border-top:1px solid #EEF1F5"><td style="padding:6px 0"><bdi dir="ltr">'+x.code+'</bdi></td><td align="center">'+(x.plan==='year'?'سنوي':'شهري')+'</td>'+
+         '<td align="center" style="color:'+(x.state==='used'?'#1E6B3A':x.state==='revoked'?'#B03030':'#0A2440')+'">'+(x.state==='used'?'مستخدم':x.state==='revoked'?'ملغي':'متاح')+'</td>'+
+         '<td align="center"><button data-i="'+(a.length-1-i)+'" class="yncdel" style="border:0;background:#FDF6F6;color:#B03030;border-radius:8px;padding:4px 8px;cursor:pointer">إلغاء</button></td></tr>';
+    });
+    h+='</table>';
+    box.innerHTML=h;
+    box.querySelectorAll('.yncdel').forEach(function(b){ b.onclick=function(){ var arr=all(); var i=+b.getAttribute('data-i'); if(arr[i]){ arr[i].state='revoked'; save(arr); render(); } }; });
+  }
+  function open(){
+    if(document.getElementById('yncodes')) return;
+    var d=document.createElement('div');
+    d.id='yncodes';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,16,30,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+    d.innerHTML='<div style="background:#fff;border-radius:18px;padding:16px;width:100%;max-width:520px;max-height:86vh;overflow:auto;font-family:inherit" dir="rtl">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:15px;color:#0A2440">أكواد الاشتراك</b>'+
+      '<button id="yncx" style="border:0;background:#F1F5F9;border-radius:10px;width:30px;height:30px;cursor:pointer">✕</button></div>'+
+      '<div style="display:flex;gap:8px;margin-bottom:10px">'+
+      '<select id="yncplan" style="flex:1;padding:10px;border:1px solid #DDE4EC;border-radius:10px;font-family:inherit"><option value="month">شهري (30 يوم)</option><option value="year">سنوي (365 يوم)</option></select>'+
+      '<input id="yncn" type="number" value="5" min="1" max="50" style="width:70px;padding:10px;border:1px solid #DDE4EC;border-radius:10px;font-family:inherit">'+
+      '<button id="yncg" style="background:#0A2440;color:#fff;border:0;border-radius:10px;padding:0 16px;font-family:inherit;font-weight:800;cursor:pointer">توليد</button></div>'+
+      '<div id="yncodeslist"></div>'+
+      '<button id="yncall" style="width:100%;margin-top:10px;background:#FFF6E0;border:1px solid #F5B942;color:#0A2440;border-radius:10px;padding:10px;font-family:inherit;font-weight:700;cursor:pointer">انسخ كل الأكواد المتاحة</button>'+
+      '<p style="font-size:10.5px;color:#8494A6;line-height:1.8;margin:10px 0 0">الأكواد دي بتتحفظ في المتصفح ده (لوحة الإدارة). الكود بيفتح الاشتراك على جهاز الطالب لمدة الباقة.</p></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d) d.remove(); });
+    document.getElementById('yncx').onclick=function(){ d.remove(); };
+    document.getElementById('yncg').onclick=function(){
+      var plan=document.getElementById('yncplan').value, n=Math.max(1,Math.min(50,parseInt(document.getElementById('yncn').value||'5',10)));
+      var a=all(), pref=plan==='year'?'YA':'YN';
+      for(var i=0;i<n;i++) a.push({code:gen(pref), plan:plan, state:'free', at:new Date().toISOString()});
+      save(a); render();
+    };
+    document.getElementById('yncall').onclick=function(){
+      var t=all().filter(function(x){return x.state==='free';}).map(function(x){return x.code+' ('+(x.plan==='year'?'سنوي':'شهري')+')';}).join('\n');
+      var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta);
+      this.textContent='اتنسخ ✓';
+    };
+    render();
+  }
+  function boot(){
+    var b=document.createElement('button');
+    b.textContent='أكواد الاشتراك';
+    b.style.cssText='position:fixed;bottom:14px;left:14px;z-index:9998;background:#0A2440;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 8px 20px rgba(10,36,64,.25)';
+    b.onclick=open;
+    document.body.appendChild(b);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
+})();
+</script>
+
 </body>
 </html>
