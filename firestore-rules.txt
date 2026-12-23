@@ -70,6 +70,12 @@ service cloud.firestore {
         || (isOwner(uid) && preApproved() && statusOf(request.resource.data) == 'approved'
             && request.resource.data.get('banned', false) == false
             && request.resource.data.get('vip', '') == '')
+        /* كود دعوة صح: الحساب يبدأ «مقبول» على طول */
+        || (isOwner(uid) && statusOf(request.resource.data) == 'approved'
+            && request.resource.data.get('invite', '') in ['YN2026', 'YALLA2026']
+            && request.resource.data.get('banned', false) == false
+            && request.resource.data.get('vip', '') == ''
+            && request.resource.data.get('badge', '') == '')
         || (
         isOwner(uid)
         && statusOf(request.resource.data) == 'pending'
