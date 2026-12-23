@@ -869,7 +869,8 @@ if("serviceWorker" in navigator){ addEventListener("load",function(){ navigator.
     });
     h+='</table>';
     box.innerHTML=h;
-    box.querySelectorAll('.yncdel').forEach(function(b){ b.onclick=function(){ var arr=all(); var i=+b.getAttribute('data-i'); if(arr[i]){ arr[i].state='revoked'; save(arr); render(); } }; });
+    box.querySelectorAll('.yncdel').forEach(function(b){ b.onclick=function(){ var arr=all(); var i=+b.getAttribute('data-i'); if(arr[i]){ arr[i].state='revoked'; save(arr); render();
+            try{ var db2=(window.firebase&&firebase.firestore)?firebase.firestore():null; if(db2) db2.collection('codes').doc(arr[i].code).update({state:'revoked'}).catch(function(){}); }catch(e){} } }; });
   }
   function open(){
     if(document.getElementById('yncodes')) return;
@@ -892,8 +893,16 @@ if("serviceWorker" in navigator){ addEventListener("load",function(){ navigator.
     document.getElementById('yncg').onclick=function(){
       var plan=document.getElementById('yncplan').value, n=Math.max(1,Math.min(50,parseInt(document.getElementById('yncn').value||'5',10)));
       var a=all(), pref=plan==='year'?'YA':'YN';
-      for(var i=0;i<n;i++) a.push({code:gen(pref), plan:plan, state:'free', at:new Date().toISOString()});
+      var made=[];
+      for(var i=0;i<n;i++){ var c=gen(pref); a.push({code:c, plan:plan, state:'free', at:new Date().toISOString()}); made.push(c); }
       save(a); render();
+      try{
+        var db=(window.firebase && firebase.firestore)?firebase.firestore():null;
+        if(db){ made.forEach(function(c){
+          db.collection('codes').doc(c).set({plan:plan, days:plan==='year'?365:30, state:'free', createdAt:Date.now(), by:(firebase.auth().currentUser&&firebase.auth().currentUser.email)||''})
+            .catch(function(e){ console.warn('codes write', e && e.message); });
+        }); }
+      }catch(e){}
     };
     document.getElementById('yncall').onclick=function(){
       var t=all().filter(function(x){return x.state==='free';}).map(function(x){return x.code+' ('+(x.plan==='year'?'سنوي':'شهري')+')';}).join('\n');
