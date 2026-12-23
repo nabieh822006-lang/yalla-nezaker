@@ -581,6 +581,7 @@ function buildRows(snap){
         status: d.status || "",
         applied: toMs(d.lastApply || d.createdAt),
         sub: d.sub || "",
+        subPlan: d.subPlan || "",
         subUntil: toMs(d.subUntil)
       });
     });
@@ -692,7 +693,7 @@ function renderInApp(list, q){
 
 /* v102 — تفعيل الاشتراك من لوحة الإدارة (شهر / سنة / مدى الحياة) */
 function subText(r){
-  if(r.sub === 'life') return 'مدى الحياة ✓';
+  if(r.sub === 'life' || r.subPlan === 'life' || (r.subUntil && r.subUntil > 4102444799999 - 86400000 * 3650)) return 'مدى الحياة ✓';
   if(r.sub === 'month' || r.sub === 'year'){
     var left = r.subUntil ? Math.max(0, Math.ceil((r.subUntil - Date.now()) / 86400000)) : 0;
     if(left <= 0) return 'منتهي';
@@ -702,10 +703,11 @@ function subText(r){
 }
 function setSub(uid, kind){
   var upd = { subAt: Date.now(), subBy: (auth && auth.currentUser ? (auth.currentUser.email || '') : '') };
-  if(kind === 'life'){ upd.sub = 'life'; upd.subUntil = null; }
-  else if(kind === 'month'){ upd.sub = 'month'; upd.subUntil = Date.now() + 30 * 86400000; }
-  else if(kind === 'year'){ upd.sub = 'year'; upd.subUntil = Date.now() + 365 * 86400000; }
-  else { upd.sub = ''; upd.subUntil = null; }
+  var LIFE = 4102444800000; /* 2100 — مدى الحياة */
+  if(kind === 'life'){ upd.sub = 'life'; upd.subPlan = 'life'; upd.subUntil = LIFE; }
+  else if(kind === 'month'){ upd.sub = 'month'; upd.subPlan = 'month'; upd.subUntil = Date.now() + 30 * 86400000; }
+  else if(kind === 'year'){ upd.sub = 'year'; upd.subPlan = 'year'; upd.subUntil = Date.now() + 365 * 86400000; }
+  else { upd.sub = ''; upd.subPlan = ''; upd.subUntil = 0; }
   db.collection("users").doc(uid).update(upd).then(function(){ load(); }).catch(function(e){
     alert("مش قادر أفعّل الاشتراك: " + ((e && e.code) || e));
   });
