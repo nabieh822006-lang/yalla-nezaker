@@ -4,7 +4,7 @@
    (مش بننزّل الـ 328 ميجا كلهم مرة واحدة).
    غرفة المذاكرة (Jitsi) وفيديوهات يوتيوب لازم نت. */
 
-const SHELL_CACHE = 'yn-shell-v110';   /* index.html + manifest */
+const SHELL_CACHE = 'yn-shell-v111';   /* index.html + manifest */
 const ASSET_CACHE = 'yn-assets';     /* صور الدروس (أسماء ثابتة بالمحتوى) */
 const VIDEO_CACHE = 'yn-videos';     /* فيديوهات اتفرج عليها المستخدم */
 const SHELL_URLS = ['./', './index.html', './manifest.webmanifest'];
