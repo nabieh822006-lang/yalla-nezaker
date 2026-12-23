@@ -1,7 +1,7 @@
 {
-  "build": 100,
+  "build": 101,
   "apkBuild": 1,
-  "version": "1.100",
+  "version": "1.101",
   "apk": "yalla-nezaker.apk",
   "notes": "آخر تحديثات يلا نذاكر.",
   "updated": "2026-12-23"
