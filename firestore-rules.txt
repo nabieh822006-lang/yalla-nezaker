@@ -173,6 +173,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    /* ---------- أكواد الاشتراك ----------
+       الأدمن بيولّد الكود ويكتبه، والطالب بيقرا الكود بتاعه عشان يعرف ملغي ولا لأ،
+       وبيعلّمه «مستخدم» مرة واحدة بنفسه. */
+    match /codes/{code} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['plan', 'days', 'state', 'createdAt', 'by'])
+        && request.resource.data.plan in ['month', 'year']
+        && request.resource.data.days is int
+        && request.resource.data.state == 'free';
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.get('state', 'free') == 'free'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'usedBy', 'usedAt', 'until', 'email'])
+            && request.resource.data.state == 'used'
+            && request.resource.data.usedBy == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
     match /config/{doc} {
       allow read: if isAdmin();
       allow write: if false;
