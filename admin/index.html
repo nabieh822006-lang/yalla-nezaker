@@ -31,6 +31,7 @@ header small{opacity:.8}
 .stat b{display:block;font-size:26px}
 .stat small{color:var(--mu)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.sublbl{font-size:10.5px;color:#5C6E85;font-weight:700;padding:0 4px;align-self:center}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts .btn{padding:7px 12px;font-size:13.5px}
 .row:last-child{border-bottom:0}
@@ -578,7 +579,9 @@ function buildRows(snap){
         badge: d.badge || "",
         email: d.email || "",
         status: d.status || "",
-        applied: toMs(d.lastApply || d.createdAt)
+        applied: toMs(d.lastApply || d.createdAt),
+        sub: d.sub || "",
+        subUntil: toMs(d.subUntil)
       });
     });
     rows.sort(function(a, b){ return (b.lastSeen || 0) - (a.lastSeen || 0); });
@@ -675,11 +678,37 @@ function renderInApp(list, q){
         '<button class="btn ' + (r.banned ? 'ok' : 'no') + '" onclick="toggleBan(\'' + r.uid + '\',' + (r.banned ? 'false' : 'true') + ')">' + (r.banned ? 'فك الحظر' : 'حظر') + '</button>' +
         '<select class="bdsel" onchange="setVip(\'' + r.uid + '\', this.value)">' + vipOptions(r.vip) + '</select>' +
         '<select class="bdsel" onchange="setStatus(\'' + r.uid + '\', this.value)">' + statusOptions(r.status) + '</select>' +
+        '<span class="sublbl">' + subText(r) + '</span>' +
+        '<button class="btn gh" onclick="setSub(\'' + r.uid + '\',\'month\')">شهر</button>' +
+        '<button class="btn gh" onclick="setSub(\'' + r.uid + '\',\'year\')">سنة</button>' +
+        '<button class="btn ok" onclick="setSub(\'' + r.uid + '\',\'life\')">مدى الحياة</button>' +
+        (r.sub ? '<button class="btn no" onclick="setSub(\'' + r.uid + '\',\'\')">إيقاف</button>' : '') +
         '<button class="btn gh" onclick="resetProgress(\'' + r.uid + '\')">تصفير التقدم</button>' +
         '<button class="btn gh" onclick="deleteStudent(\'' + r.uid + '\')">حذف البيانات</button>' +
       '</div>' : '') +
     '</div>';
   }).join("");
+}
+
+/* v102 — تفعيل الاشتراك من لوحة الإدارة (شهر / سنة / مدى الحياة) */
+function subText(r){
+  if(r.sub === 'life') return 'مدى الحياة ✓';
+  if(r.sub === 'month' || r.sub === 'year'){
+    var left = r.subUntil ? Math.max(0, Math.ceil((r.subUntil - Date.now()) / 86400000)) : 0;
+    if(left <= 0) return 'منتهي';
+    return (r.sub === 'year' ? 'سنوي' : 'شهري') + ' — باقي ' + left + ' يوم';
+  }
+  return 'مش مفعّل';
+}
+function setSub(uid, kind){
+  var upd = { subAt: Date.now(), subBy: (auth && auth.currentUser ? (auth.currentUser.email || '') : '') };
+  if(kind === 'life'){ upd.sub = 'life'; upd.subUntil = null; }
+  else if(kind === 'month'){ upd.sub = 'month'; upd.subUntil = Date.now() + 30 * 86400000; }
+  else if(kind === 'year'){ upd.sub = 'year'; upd.subUntil = Date.now() + 365 * 86400000; }
+  else { upd.sub = ''; upd.subUntil = null; }
+  db.collection("users").doc(uid).update(upd).then(function(){ load(); }).catch(function(e){
+    alert("مش قادر أفعّل الاشتراك: " + ((e && e.code) || e));
+  });
 }
 
 function stText(st){
